@@ -1,16 +1,3 @@
-# Requires 'conanfile.txt' or 'conanfile.py' in the project root.
-# Note: C++20 is set for both Conan (ABI-compatible libs)
-# and CMake (compilation). Consistency is required for linking.
-# Env Setup (example for legacy/stable Python):
-#   pyenv install 3.12 && pyenv local 3.12
-#   python3.12 -m venv .venv && source .venv/bin/activate
-#   pip install --upgrade pip
-#   pip install conan
-# Chain: Conan install -> CMake configure -> CMake build
-# conan profile detect
-# conan install . --build=missing --output-folder=build -s build_type=Debug -s compiler.cppstd=20 -s compiler.libcxx=libstdc++11
-# cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Debug
-# cmake --build build --parallel
 cmake_minimum_required(VERSION 3.20)
 
 project(untangle CXX)
@@ -26,49 +13,60 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(Boost REQUIRED COMPONENTS
-    asio
-)
+find_package(Boost REQUIRED COMPONENTS asio)
 find_package(ImGui-SFML REQUIRED)
-find_package(SFML REQUIRED)
+find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Main)
 find_package(nlohmann_json REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(GTest REQUIRED)
 
 # Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
 add_library(common_lib INTERFACE)
-target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src/common)
-target_compile_definitions(common_lib INTERFACE BOOST_BEAST_USE_STD_STRING_VIEW)
+target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(common_lib INTERFACE
-    boost::boost
+    Boost::headers  # asio (header-only)
     nlohmann_json::nlohmann_json
-    spdlog::spdlog gtest::gtest
+    spdlog::spdlog
 )
 
-# Here should be the actual *.cpp files
 add_executable(untangle_client
-    src/client/main.cpp # int main() { return 0; }
+    src/client/app/app_controller.cpp
+    src/client/main.cpp
 )
 set_target_properties(untangle_client PROPERTIES
     WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
 )
-# Only concrete Boost components are linked. Boost::boost is header-only;
-# its include directories are provided automatically by find_package.
 target_link_libraries(untangle_client PRIVATE
     common_lib
     Threads::Threads
+    ImGui-SFML::ImGui-SFML
+    SFML::System
+    SFML::Window
+    SFML::Graphics
 )
+if(WIN32)
+    target_link_libraries(untangle_client PRIVATE SFML::Main)
+endif()
 
-# Here should be the actual *.cpp files
 add_executable(untangle_server
-    src/server/main.cpp # int main() { return 0; }
+    src/server/main.cpp
 )
 target_link_libraries(untangle_server PRIVATE
     common_lib
     Threads::Threads
-    ImGui-SFML::ImGui-SFML
-    sfml::sfml
 )
+
+foreach(t untangle_client untangle_server)
+    if(MSVC)
+        target_compile_options(${t} PRIVATE /W4 /WX)
+    else()
+        target_compile_options(${t} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+endforeach()
+
+# Tests
+enable_testing()
+add_subdirectory(tests)
 
 # Generate ctags (optional)
 find_program(CTAGS ctags)

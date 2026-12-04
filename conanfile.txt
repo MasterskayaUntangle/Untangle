@@ -11,4 +11,5 @@ CMakeToolchain
 CMakeDeps
 
 [options]
-boost/*:asio=True
+sfml/*:window=True
+sfml/*:graphics=True
