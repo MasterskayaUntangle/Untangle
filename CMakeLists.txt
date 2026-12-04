@@ -1,3 +1,17 @@
+# Requires 'conanfile.txt' or 'conanfile.py' in the project root.
+# Note: C++20 is set for both Conan (ABI-compatible libs)
+# and CMake (compilation). Consistency is required for linking.
+# Env Setup (example for legacy/stable Python):
+#   pyenv install 3.12 && pyenv local 3.12
+#   python3.12 -m venv .venv && source .venv/bin/activate
+#   pip install --upgrade pip
+#   pip install conan
+# Chain: Conan install -> CMake configure -> CMake build
+# conan profile detect
+# conan install . --build=missing --output-folder=build -s build_type=Debug -s compiler.cppstd=20 -s compiler.libcxx=libstdc++11
+# cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Debug
+# cmake --build build --parallel
+
 cmake_minimum_required(VERSION 3.20)
 
 project(untangle CXX)
@@ -86,7 +100,8 @@ set(CTAGS_ARGS
     --exclude=build     # skip generated files
     --exclude=static    # skip third-party code
 )
-if(CTAGS)
+# Skip ctags generation on CI to avoid failures with older pre-installed versions
+if(CTAGS AND NOT DEFINED ENV{CI})
     add_custom_command(
         TARGET untangle_client POST_BUILD
         COMMAND ${CTAGS} ${CTAGS_ARGS} .
