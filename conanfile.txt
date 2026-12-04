@@ -13,3 +13,5 @@ CMakeDeps
 [options]
 sfml/*:window=True
 sfml/*:graphics=True
+boost/*:asio=True
+boost/*:without_cobalt=True
