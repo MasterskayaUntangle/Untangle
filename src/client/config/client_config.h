@@ -1,0 +1,31 @@
+#pragma once
+#include <string>
+#include <cstdint>
+#include <filesystem>
+
+namespace client::config{
+
+namespace fs = std::filesystem;
+struct ClientConfig{
+    uint32_t max_unlocked_level = 0;
+    uint32_t window_width = 1280;
+    uint32_t window_height = 720;
+    std::string last_nickname = "Player";
+    std::string server_host = "127.0.0.1";
+    std::string locale = "ru";
+    uint16_t server_port = 8080;
+};
+
+class ClientConfigStorage{
+    explicit ClientConfigStorage(fs::path file_path) : file_path_(file_path) {
+
+    }
+    ClientConfig load(){
+        return ClientConfig();
+    }
+    void save(const ClientConfig& /*config*/){}
+private:
+    fs::path file_path_;
+};
+
+}// client::config
