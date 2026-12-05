@@ -1,18 +1,20 @@
+find_path(GTEST_INCLUDE_DIR gtest/gtest.h)
+if(NOT GTEST_INCLUDE_DIR)
+    message(FATAL_ERROR "КРИТИЧЕСКАЯ ОШИБКА: Не удалось найти gtest/gtest.h.")
+endif()
+
 add_executable(untangle_tests
-<<<<<<< HEAD
     common_tests.cpp
-=======
->>>>>>> e8a4a15 (fix: review comments)
     client_tests.cpp
     server_tests.cpp
 )
 
+target_include_directories(untangle_tests PRIVATE ${GTEST_INCLUDE_DIR})
+
 target_link_libraries(untangle_tests PRIVATE
-<<<<<<< HEAD
     project_warnings
-=======
->>>>>>> e8a4a15 (fix: review comments)
     common_lib
+    GTest::gtest
     GTest::gtest_main
     Threads::Threads
 )

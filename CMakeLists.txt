@@ -51,6 +51,7 @@ add_library(common_lib INTERFACE)
 target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(common_lib INTERFACE
     Boost::headers  # asio (header-only)
+    Threads::Threads
     nlohmann_json::nlohmann_json
     spdlog::spdlog
 )
@@ -65,7 +66,6 @@ set_target_properties(untangle_client PROPERTIES
 target_link_libraries(untangle_client PRIVATE
     project_warnings
     common_lib
-    Threads::Threads
     ImGui-SFML::ImGui-SFML
     SFML::System
     SFML::Window
@@ -81,7 +81,6 @@ add_executable(untangle_server
 target_link_libraries(untangle_server PRIVATE
     project_warnings
     common_lib
-    Threads::Threads
 )
 
 # Tests

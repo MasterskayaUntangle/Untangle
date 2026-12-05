@@ -13,8 +13,5 @@ CMakeDeps
 [options]
 sfml/*:window=True
 sfml/*:graphics=True
-<<<<<<< HEAD
 boost/*:asio=True
 boost/*:without_cobalt=True
-=======
->>>>>>> e8a4a15 (fix: review comments)
