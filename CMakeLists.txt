@@ -16,8 +16,11 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(Boost REQUIRED COMPONENTS asio)
+find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
+if(WIN32)
+    find_package(SFML 3 REQUIRED COMPONENTS Main)
+endif()
 find_package(ImGui-SFML REQUIRED)
-find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Main)
 find_package(nlohmann_json REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(GTest REQUIRED)
@@ -52,10 +55,10 @@ set_target_properties(untangle_client PROPERTIES
 target_link_libraries(untangle_client PRIVATE
     project_warnings
     common_lib
-    ImGui-SFML::ImGui-SFML
     SFML::System
     SFML::Window
     SFML::Graphics
+    ImGui-SFML::ImGui-SFML
 )
 if(WIN32)
     target_link_libraries(untangle_client PRIVATE SFML::Main)
