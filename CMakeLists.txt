@@ -4,7 +4,9 @@ project(untangle CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# ln -s build/compile_commands.json .
+# Emits compile_commands.json for clangd/clang-tidy.
+# Only supported by Makefile and Ninja generators;
+# silently ignored by the Visual Studio generator.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
@@ -20,11 +22,22 @@ find_package(nlohmann_json REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(GTest REQUIRED)
 
+# Project-wide compiler warnings
+add_library(project_warnings INTERFACE)
+if(MSVC)
+    target_compile_options(project_warnings INTERFACE /W4 /WX)
+else()
+    target_compile_options(project_warnings INTERFACE
+        -Wall -Wextra -Wpedantic -Werror
+    )
+endif()
+
 # Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
 add_library(common_lib INTERFACE)
 target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(common_lib INTERFACE
     Boost::headers  # asio (header-only)
+    Threads::Threads
     nlohmann_json::nlohmann_json
     spdlog::spdlog
 )
@@ -37,8 +50,8 @@ set_target_properties(untangle_client PROPERTIES
     WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
 )
 target_link_libraries(untangle_client PRIVATE
+    project_warnings
     common_lib
-    Threads::Threads
     ImGui-SFML::ImGui-SFML
     SFML::System
     SFML::Window
@@ -52,17 +65,9 @@ add_executable(untangle_server
     src/server/main.cpp
 )
 target_link_libraries(untangle_server PRIVATE
+    project_warnings
     common_lib
-    Threads::Threads
 )
-
-foreach(t untangle_client untangle_server)
-    if(MSVC)
-        target_compile_options(${t} PRIVATE /W4 /WX)
-    else()
-        target_compile_options(${t} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    endif()
-endforeach()
 
 # Tests
 enable_testing()
@@ -72,11 +77,11 @@ add_subdirectory(tests)
 find_program(CTAGS ctags)
 set(CTAGS_ARGS
     -R
-    --c++-kinds=+p
-    --fields=+iaS
-    --extras=+q
-    --exclude=build
-    --exclude=static
+    --c++-kinds=+p      # add function prototypes
+    --fields=+iaS       # add inheritance, access, signature
+    --extras=+q         # add fully qualified names
+    --exclude=build     # skip generated files
+    --exclude=static    # skip third-party code
 )
 if(CTAGS)
     add_custom_command(
@@ -84,10 +89,12 @@ if(CTAGS)
         COMMAND ${CTAGS} ${CTAGS_ARGS} .
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Auto-generating ctags after build"
+        VERBATIM
     )
     add_custom_target(tags
         COMMAND ${CTAGS} ${CTAGS_ARGS} .
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Manually generating ctags (make tags)"
+        VERBATIM
     )
 endif()

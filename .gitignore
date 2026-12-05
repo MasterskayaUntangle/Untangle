@@ -180,3 +180,6 @@ ENV/
 network/server/build/
 network/client/build/
 __cmake_systeminformation/CMakeLists.txt
+
+# Tags
+tags

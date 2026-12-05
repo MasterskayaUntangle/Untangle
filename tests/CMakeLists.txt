@@ -4,6 +4,7 @@ add_executable(untangle_tests
 )
 
 target_link_libraries(untangle_tests PRIVATE
+    project_warnings
     common_lib
     GTest::gtest_main
     Threads::Threads
