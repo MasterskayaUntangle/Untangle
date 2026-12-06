@@ -1,5 +1,6 @@
 #pragma once
 #include "point2d.h"
+#include "vec2.h"
 
 namespace common::math {
 /**
@@ -16,8 +17,8 @@ public:
      * @param radius Радиус окружности.
      * @return true - точка находится внутри окружности, false - не находится
      */
-    [[nodiscard]] static bool isPointInCircle(Point2D /*point*/, Point2D /*center*/, uint32_t /*radius*/){
-        return true;
+    [[nodiscard]] static bool isPointInCircle(Point2D /*point*/, Point2D /*center*/, std::uint32_t /*radius*/){
+        return false;
     }
     /**
      * @brief Проверяет, пересекаются ли два отрезка на плоскости
@@ -30,13 +31,10 @@ public:
      * @return true - отрезки пересекаются, false отрезки не пересекаются
      */
      [[nodiscard]] static bool segmentsIntersect(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/){
-        return true;
+        return false;
     }
 
 private:
-
-    // todo скорее всего приватные методы должны быть тоже статические, т.к они скорее всего будут вызыватся в публичных static метододах.
-    // в задании написано что только публичные методы статические, ошибка?
     /**
      * @brief Проверка пересечения ограничивающих прямоугольников каждого отрезка
      * пересечением считаеется если у прямоугольников есть одна общая точка
@@ -46,8 +44,8 @@ private:
      * @param b2 Конечная точка второго отрезка.
      * @return true прямоугольники пересекаются, false - не пересекаются
      */
-     [[nodiscard]] bool boundingBoxesOverlap(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/){
-        return true;
+     [[nodiscard]] static bool boundingBoxesOverlap(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/){
+        return false;
     }
 
      /**
@@ -60,7 +58,7 @@ private:
       *         1, если поворот направлен по часовой стрелке;
       *        -1 (или 2), если поворот направлен против часовой стрелки.
       */
-     [[nodiscard]] int orientation(Point2D /*p*/, Point2D /*q*/, Point2D /*r*/){
+     [[nodiscard]] static int orientation(Point2D /*p*/, Point2D /*q*/, Point2D /*r*/){
         return 0;
     }
 };
