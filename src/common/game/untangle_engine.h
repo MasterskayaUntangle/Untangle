@@ -20,8 +20,8 @@ private:
     std::size_t intersections_count_ = 0;
     bool is_solved_ = false;
 
-    Point2D clampToField(Point2D pos, uint32_t margin) {
-        Point2D point;
+    common::math::Point2D clampToField(common::math::Point2D pos, uint32_t margin) {
+        common::math::Point2D point;
         return point;
     }
 
@@ -32,7 +32,7 @@ public:
         return false;
     }
 
-    [[nodiscard]] bool moveNode(uint32_t player_id, uint32_t node_id, Point2D new_pos) {
+    [[nodiscard]] bool moveNode(uint32_t player_id, uint32_t node_id, common::math::Point2D new_pos) {
         return false;
     }
 
