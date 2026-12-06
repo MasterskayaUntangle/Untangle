@@ -2,6 +2,8 @@
 #include "point2d.h"
 #include "vec2.h"
 
+#include <cstdint>
+
 namespace common::math {
 /**
  * @brief Класс вычислителной геометрии
