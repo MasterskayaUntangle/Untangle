@@ -5,48 +5,47 @@
 
 namespace client::app_ui {
 	/**
-	 * @brief Контроллер обработки действий мыши с игровыми узлами.
+	 * @brief Controller for handling mouse interactions with game nodes.
 	 *
-	 * Инкапсулирует логику Drag-and-Drop и отслеживает
-	 * активный и наведённый узлы независимо от событий SFML.
+	 * Encapsulates Drag-and-Drop logic and tracks active and hovered 
+	 * nodes independently of SFML events.
 	 */
 	class InputController {
 	public:
 		/**
-		 * @brief Обрабатывает перемещение мыши.
-		 * @param world_pos Позиция курсора.
-		 * @param session Игровая сессия для взаимодействия с игровыми узлами.
+		 * @brief Handles mouse movement.
+		 * @param world_pos Cursor position.
+		 * @param session Game session used to interact with game nodes.
 		 */
 		void handleMouseMove(common::math::Point2D world_pos, client::session::IGameSession& session);
 		
 		
 		/**
-		 * @brief Обрабатывает нажатие кнопки мыши.
-		 * @param world_pos Позиция курсора.
-		 * @param session Игровая сессия для взаимодействия с игровыми узлами.
+		 * @brief Handles mouse button press.
+		 * @param world_pos Cursor position.
+		 * @param session Game session used to interact with game nodes.
 		 */
 		void handleMousePress(common::math::Point2D world_pos, client::session::IGameSession& session);
 		
 		
 		/**
-		 * @brief Обрабатывает отпускание кнопки мыши.
-		 * @param session Игровая сессия для взаимодействия с игровыми узлами.
+		 * @brief Handles mouse button release.
+		 * @param session Game session used to interact with game nodes.
 		 */
 		void handleMouseRelease(client::session::IGameSession& session);
 		
 		
 		/**
-		 * @brief Возвращает идентификатор узла, на который наведён курсор.
-		 * @return Идентификатор наведённого узла или std::nullopt,
-		 *         если курсор не находится над каким-либо узлом.
+		 * @brief Returns the ID of the node currently hovered by the cursor.
+		 * @return ID of the hovered node, or std::nullopt if no node is hovered.
 		 */
 		std::optional<std::uint32_t> getHoveredNode();
 	
 	private:
-		///Идентификатор узла, с которым сейчас выполняется действие.
+		/// ID of the node currently being interacted with.
 		std::optional<std::uint32_t> active_node_id_;
 		
-		///Идентификатор узла, над которым находится курсор мыши.
+		/// ID of the node currently hovered by the mouse cursor.
 		std::optional<std::uint32_t> hovered_node_id_;
 	};
 }//namespace client::app_ui
