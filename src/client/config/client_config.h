@@ -17,8 +17,8 @@ struct ClientConfig{
 };
 
 class ClientConfigStorage{
+public:
     explicit ClientConfigStorage(fs::path file_path) : file_path_(file_path) {
-
     }
     ClientConfig load(){
         return ClientConfig();
