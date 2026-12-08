@@ -13,7 +13,7 @@ struct ClientConfig{
     std::string last_nickname = "Player";
     std::string server_host = "127.0.0.1";
     std::string locale = "ru";
-    uint16_t server_port = 8080;
+    std::uint16_t server_port = 8080;
 };
 
 class ClientConfigStorage{
