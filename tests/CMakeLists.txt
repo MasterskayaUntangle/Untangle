@@ -1,6 +1,7 @@
+# ПОИСК ЗАГОЛОВКОВ
 find_path(GTEST_INCLUDE_DIR gtest/gtest.h)
 if(NOT GTEST_INCLUDE_DIR)
-    message(FATAL_ERROR "КРИТИЧЕСКАЯ ОШИБКА: Не удалось найти gtest/gtest.h.")
+    message(FATAL_ERROR "КРИТИЧЕСКАЯ ОШИБКА: Не удалось найти gtest/gtest.h")
 endif()
 
 add_executable(untangle_tests
