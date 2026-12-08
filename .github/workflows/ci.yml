@@ -4,28 +4,35 @@ on:
   push:
     branches: [ "main", "chore/*" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "chore/*" ]
 
 jobs:
   build-and-test:
     runs-on: windows-latest
-  steps:
-  - name: Checkout code
-    uses: actions/checkout@v4
-  - name: Set up Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: '3.11'
-  - name: Install Conan
-    run: |
-      pip install conan
-      conan profile detect --force
-  - name: Conan install dependencies
-    run: conan install . --output-folder=build --build=missing
-  - name: Configure CMake
-    run: cmake -B build -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake
-  - name: Build
-    run: cmake --build build --config Release
-  - name: Run tests
-    working-directory: build
-    run: ctest -C Release --output-on-failure
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Conan
+        run: |
+          pip install conan
+          conan profile detect --force
+
+      - name: Conan install dependencies
+        run: conan install . --output-folder=build --build=missing -s build_type=Debug
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build build --config Debug
+
+      - name: Run tests
+        working-directory: build
+        run: ctest -C Debug --output-on-failure
