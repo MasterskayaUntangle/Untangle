@@ -28,7 +28,7 @@ private:
     void processNetworkPackets() {}
 
 private:
-    sf::RenderWindow wiindow_;
+    sf::RenderWindow window_;
     ScreenState current_screen_;
     client::config::ClientConfigStorage config_storage_;
     client::config::ClientConfig config_;
