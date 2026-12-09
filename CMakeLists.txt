@@ -15,11 +15,13 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(Boost REQUIRED COMPONENTS asio)
+#find_package(Boost REQUIRED COMPONENTS asio)
+find_package(Boost 1.83 REQUIRED)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 if(WIN32)
     find_package(SFML 3 REQUIRED COMPONENTS Main)
 endif()
+find_package(OpenGL REQUIRED)
 find_package(ImGui-SFML REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(spdlog REQUIRED)
@@ -35,15 +37,17 @@ else()
     )
 endif()
 
-# Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
-add_library(common_lib INTERFACE)
-target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(common_lib INTERFACE
+add_library(common_lib STATIC
+    src/common/logging/logger.cpp
+)
+target_include_directories(common_lib PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(common_lib PUBLIC
     Boost::headers  # asio (header-only)
     Threads::Threads
     nlohmann_json::nlohmann_json
     spdlog::spdlog
 )
+target_link_libraries(common_lib PRIVATE project_warnings)
 
 add_executable(untangle_client
     src/client/app/app_controller.cpp
@@ -70,6 +74,7 @@ add_executable(untangle_server
 target_link_libraries(untangle_server PRIVATE
     project_warnings
     common_lib
+    Boost::headers
 )
 
 # Tests
