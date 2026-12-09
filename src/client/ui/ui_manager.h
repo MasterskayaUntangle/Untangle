@@ -3,17 +3,21 @@
 #include <string>
 #include <span>
 #include <optional>
+#include <cstdint>
 
 #include "ui_action.h"
 
-namespace config{
+namespace client::config{
 class ClientConfig;
 }
-namespace session {
-class RoomInfoDto;
+namespace common::protocol {
+    struct RoomInfoDto;
+}
+namespace client::session {
 class IGameSession;
 struct GameViewState;
 }
+
 namespace client::app_ui{
 class UiManager{
 public:
@@ -32,7 +36,7 @@ public:
     UiAction renderLevelSelect(std::uint32_t /*max_level*/){
          return {};
     }
-    UiAction renderLobby(std::span<const session::RoomInfoDto> /*rooms*/){
+    UiAction renderLobby(std::span<const common::protocol::RoomInfoDto> /*rooms*/){
          return {};
     }
     UiAction renderGameHud(const session::GameViewState& /*state*/,
