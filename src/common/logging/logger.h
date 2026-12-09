@@ -28,7 +28,7 @@ namespace common::logging {
         /**
          * @brief Initializes the logger.
          * @param app_name Name of the application, used to identify the logger.
-         * @param log_file Path to the log file, or empty for console-only output.
+         * @param log_file Required path to the log file.
          * @param min_level Minimum severity level to log.
          * @param enable_console Whether Debug builds also write to the console.
          * @param async Whether to use asynchronous logging.
