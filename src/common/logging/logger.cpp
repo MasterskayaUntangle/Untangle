@@ -38,6 +38,10 @@ namespace common::logging {
         if (app_name.empty()) {
             throw std::invalid_argument("Logger app name cannot be empty");
         }
+        if (log_file.empty()) {
+            throw std::invalid_argument("Logger file path cannot be empty");
+        }
+
         bool console_enabled = enable_console;
         auto logger_level = to_spdlog_level(min_level);
 #ifdef NDEBUG
@@ -45,20 +49,16 @@ namespace common::logging {
         logger_level = spdlog::level::warn;
 #endif
 
-        std::vector<spdlog::sink_ptr> sinks;
-        if (!log_file.empty()) {
-            const std::filesystem::path log_path(log_file);
-            if (log_path.has_parent_path()) {
-                std::filesystem::create_directories(log_path.parent_path());
-            }
-            sinks.push_back(std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
-                log_path.string(), max_file_size, max_files));
+        const std::filesystem::path log_path(log_file);
+        if (log_path.has_parent_path()) {
+            std::filesystem::create_directories(log_path.parent_path());
         }
+
+        std::vector<spdlog::sink_ptr> sinks;
+        sinks.push_back(std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
+            log_path.string(), max_file_size, max_files));
         if (console_enabled) {
             sinks.push_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
-        }
-        if (sinks.empty()) {
-            throw std::invalid_argument("Logger requires a file path or enabled console output");
         }
 
         std::shared_ptr<spdlog::logger> new_logger;

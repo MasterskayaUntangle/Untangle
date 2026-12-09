@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <stdexcept>
 #include <string>
 
 namespace {
@@ -44,18 +45,27 @@ TEST(LoggerTests, InitializesAndWritesMessagesToTemporaryFile) {
     EXPECT_NE(log.read().find("file output"), std::string::npos);
 }
 
-TEST(LoggerTests, WritesToConsoleWithoutAFile) {
+TEST(LoggerTests, WritesToConsoleAndFile) {
 #ifdef NDEBUG
     GTEST_SKIP() << "Release profile disables console output";
 #else
+    TemporaryLogFile log;
     testing::internal::CaptureStdout();
     common::logging::Logger::init(
-        "logger_console_test", "", common::logging::LogLevel::Trace, true, false);
+        "logger_console_test", log.path.string(), common::logging::LogLevel::Trace, true, false);
     common::logging::Logger::info("console output");
     common::logging::Logger::shutdown();
 
     EXPECT_NE(testing::internal::GetCapturedStdout().find("console output"), std::string::npos);
+    EXPECT_NE(log.read().find("console output"), std::string::npos);
 #endif
+}
+
+TEST(LoggerTests, RejectsEmptyFilePathWhenConsoleIsEnabled) {
+    EXPECT_THROW(
+        common::logging::Logger::init(
+            "logger_empty_file_test", "", common::logging::LogLevel::Trace, true, false),
+        std::invalid_argument);
 }
 
 TEST(LoggerTests, SetLevelFiltersMessages) {
