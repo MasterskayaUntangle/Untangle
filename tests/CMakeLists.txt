@@ -3,6 +3,7 @@ add_executable(untangle_tests
     client_tests.cpp
     server_tests.cpp
     common/test_logger.cpp
+    common/geometry_tests.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
