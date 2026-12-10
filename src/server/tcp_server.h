@@ -15,10 +15,12 @@ class TcpSession;  // fwd decl
 
 class TcpServer {
 public:
-    void start() {}
-    void stop() {}
-    void removeSession(std::uint32_t /*session_id*/) {}
-    void doAccept() {}
+    void start();
+    void stop();
+    void removeSession(std::uint32_t /*session_id*/);
+
+private:
+    void doAccept();
 
 private:
     // net::io_context& io_context_;

@@ -21,13 +21,13 @@ public:
     TcpSession(tcp::socket socket, TcpServer& server) : socket_(std::move(socket)), server_(server) {}
 
     void start();
-    void sendPacket(const common::protocol::AnyPacket& /*packet*/) {}
-    void sendRawFrame(std::shared_ptr<const std::vector<std::uint8_t>> /*raw_frame*/) {}
+    void sendPacket(const common::protocol::AnyPacket& /*packet*/);
+    void sendRawFrame(std::shared_ptr<const std::vector<std::uint8_t>> /*raw_frame*/);
 
 private:
-    void doRead() {}
-    void doWrite() {}
-    void handlePacket(const common::protocol::AnyPacket& /*packet*/) {}
+    void doRead();
+    void doWrite();
+    void handlePacket(const common::protocol::AnyPacket& /*packet*/);
 
 private:
     std::uint32_t session_id_{0};
