@@ -51,11 +51,21 @@ namespace common::math {
         EXPECT_FALSE(result);
     }
 
-    TEST(GeometryTestIsPointInCircle, IsPointLeftTopOutsideCircle) {
+    TEST(GeometryTestIsPointInCircle, IsPointLeftTopCircle) {
         Point2D point{4,5};
         Point2D center{5,5};
-        std::uint32_t radius = 10;
+        std::uint32_t radius = 5;
         bool result = common::math::Geometry::isPointInCircle(point, center, radius);
         EXPECT_TRUE(result);
     }
+
+    TEST(GeometryTestIsPointInCircle, isPointAndCenterOfTheCircleWereDiagonallyOppositeEachOther) {
+        Point2D point{3,3};
+        Point2D center{0,0};
+        std::uint32_t radius = 4;
+        bool result = common::math::Geometry::isPointInCircle(point, center, radius);
+        EXPECT_FALSE(result);
+    }
+
+
 } // namespace common::math
