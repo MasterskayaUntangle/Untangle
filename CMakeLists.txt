@@ -13,8 +13,10 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+# Dependencies
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
+find_package(Boost REQUIRED CONFIG COMPONENTS system)
 #find_package(Boost REQUIRED COMPONENTS asio)
 find_package(Boost 1.83 REQUIRED)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
@@ -37,6 +39,10 @@ else()
     )
 endif()
 
+# Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
+add_library(common_lib INTERFACE)
+target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(common_lib INTERFACE
 add_library(common_lib STATIC
     src/common/logging/logger.cpp
 )
@@ -73,35 +79,25 @@ add_executable(untangle_server
 target_link_libraries(untangle_server PRIVATE
     project_warnings
     common_lib
-    Boost::headers
 )
+# Subprojects
+add_subdirectory(src/common)
+add_subdirectory(src/client)
+add_subdirectory(src/server)
 
 # Tests
 enable_testing()
 add_subdirectory(tests)
 
-# Generate ctags (optional)
-find_program(CTAGS ctags)
-set(CTAGS_ARGS
-    -R
-    --c++-kinds=+p      # add function prototypes
-    --fields=+iaS       # add inheritance, access, signature
-    --extras=+q         # add fully qualified names
-    --exclude=build     # skip generated files
-    --exclude=static    # skip third-party code
-)
+# ctags
+include(cmake/tags.cmake)
+
 if(CTAGS)
     add_custom_command(
         TARGET untangle_client POST_BUILD
         COMMAND ${CTAGS} ${CTAGS_ARGS} .
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Auto-generating ctags after build"
-        VERBATIM
-    )
-    add_custom_target(tags
-        COMMAND ${CTAGS} ${CTAGS_ARGS} .
-        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-        COMMENT "Manually generating ctags (make tags)"
         VERBATIM
     )
 endif()
