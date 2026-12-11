@@ -13,9 +13,10 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+# Dependencies
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(Boost REQUIRED COMPONENTS asio)
+find_package(Boost REQUIRED CONFIG COMPONENTS system)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 if(WIN32)
     find_package(SFML 3 REQUIRED COMPONENTS Main)
@@ -35,69 +36,24 @@ else()
     )
 endif()
 
-# Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
-add_library(common_lib INTERFACE)
-target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(common_lib INTERFACE
-    Boost::headers  # asio (header-only)
-    Threads::Threads
-    nlohmann_json::nlohmann_json
-    spdlog::spdlog
-)
-
-add_executable(untangle_client
-    src/client/app/app_controller.cpp
-    src/client/main.cpp
-)
-set_target_properties(untangle_client PROPERTIES
-    WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
-)
-target_link_libraries(untangle_client PRIVATE
-    project_warnings
-    common_lib
-    SFML::System
-    SFML::Window
-    SFML::Graphics
-    ImGui-SFML::ImGui-SFML
-)
-if(WIN32)
-    target_link_libraries(untangle_client PRIVATE SFML::Main)
-endif()
-
-add_executable(untangle_server
-    src/server/main.cpp
-)
-target_link_libraries(untangle_server PRIVATE
-    project_warnings
-    common_lib
-)
+# Subprojects
+add_subdirectory(src/common)
+add_subdirectory(src/client)
+add_subdirectory(src/server)
 
 # Tests
 enable_testing()
 add_subdirectory(tests)
 
-# Generate ctags (optional)
-find_program(CTAGS ctags)
-set(CTAGS_ARGS
-    -R
-    --c++-kinds=+p      # add function prototypes
-    --fields=+iaS       # add inheritance, access, signature
-    --extras=+q         # add fully qualified names
-    --exclude=build     # skip generated files
-    --exclude=static    # skip third-party code
-)
+# ctags
+include(cmake/tags.cmake)
+
 if(CTAGS)
     add_custom_command(
         TARGET untangle_client POST_BUILD
         COMMAND ${CTAGS} ${CTAGS_ARGS} .
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Auto-generating ctags after build"
-        VERBATIM
-    )
-    add_custom_target(tags
-        COMMAND ${CTAGS} ${CTAGS_ARGS} .
-        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-        COMMENT "Manually generating ctags (make tags)"
         VERBATIM
     )
 endif()
