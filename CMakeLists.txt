@@ -46,7 +46,6 @@ target_link_libraries(common_lib INTERFACE
 )
 
 add_executable(untangle_client
-    src/client/app/app_controller.cpp
     src/client/main.cpp
 )
 set_target_properties(untangle_client PROPERTIES
