@@ -9,6 +9,8 @@ add_executable(untangle_tests
     ${PROJECT_SOURCE_DIR}/src/common/math/geometry.cpp
     ${PROJECT_SOURCE_DIR}/src/common/game/graph.cpp
     ${PROJECT_SOURCE_DIR}/src/common/logging/logger.cpp
+    ../src/client/ui/sfml_renderer.cpp
+    common/test_frame_codec.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
