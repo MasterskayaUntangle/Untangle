@@ -11,12 +11,13 @@
 #include "common/protocol/frame_codec.h"  // FrameCodec
 #include "common/protocol/messages.h"     // AnyPacket
 #include "common/protocol/serializer.h"   // IPacketSerializer
-#include "server/tcp_server.h"            // TcpServer
 
 namespace net = boost::asio;
 using tcp = net::ip::tcp;
 
-class TcpSession {
+class TcpServer;
+
+class TcpSession : public std::enable_shared_from_this<TcpSession> {
 public:
     TcpSession(tcp::socket socket, TcpServer& server) : socket_(std::move(socket)), server_(server) {}
 

@@ -11,7 +11,7 @@
 
 // namespace net = boost::asio;
 
-class TcpSession;  // fwd decl
+class TcpSession;
 
 class TcpServer {
 public:
