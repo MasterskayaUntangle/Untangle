@@ -2,6 +2,7 @@ add_executable(untangle_tests
     common_tests.cpp
     client_tests.cpp
     server_tests.cpp
+    test_frame_codec.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
