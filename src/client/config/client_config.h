@@ -20,10 +20,9 @@ class ClientConfigStorage{
 public:
     explicit ClientConfigStorage(fs::path file_path) : file_path_(file_path) {
     }
-    ClientConfig load(){
-        return ClientConfig();
-    }
-    bool save(const ClientConfig& /*config*/){}
+    ClientConfig load();
+    bool save(const ClientConfig& config);
+
 private:
     fs::path file_path_;
 };
