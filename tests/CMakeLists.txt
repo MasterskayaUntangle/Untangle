@@ -7,6 +7,7 @@ add_executable(untangle_tests
     client/sfml_renderer_tests.cpp
     ../src/client/ui/sfml_renderer.cpp
 
+    test_client_config.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
@@ -18,6 +19,7 @@ target_link_libraries(untangle_tests PRIVATE
     SFML::Window
     SFML::System
     
+    untangle_client_lib
 )
 
 include(GoogleTest)
