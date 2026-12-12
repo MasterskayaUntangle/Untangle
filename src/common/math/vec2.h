@@ -24,12 +24,15 @@ struct Vec2 {
     }
 
     [[nodiscard]] static constexpr Vec2 fromPoints(Point2D from, Point2D to) noexcept {
-        const auto dx = std::max(0u, to.x - from.x);
-        const auto dy = std::max(0u, to.y - from.y);
-        constexpr auto int32max = std::numeric_limits<std::int32_t>::max();
+        constexpr auto minVal = static_cast<std::int64_t>(std::numeric_limits<std::int32_t>::min());
+        constexpr auto maxVal = static_cast<std::int64_t>(std::numeric_limits<std::int32_t>::max());
+
+        const auto dx = static_cast<std::int64_t>(to.x) - from.x;
+        const auto dy = static_cast<std::int64_t>(to.y) - from.y;
+
         return Vec2{
-            static_cast<std::int32_t>(std::min(dx, static_cast<std::uint32_t>(int32max))),
-            static_cast<std::int32_t>(std::min(dy, static_cast<std::uint32_t>(int32max))),
+            static_cast<std::int32_t>(std::clamp(dx, minVal, maxVal)),
+            static_cast<std::int32_t>(std::clamp(dy, minVal, maxVal))
         };
     }
     /** |a| * |b| * cos(theta) */

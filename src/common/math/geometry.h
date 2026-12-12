@@ -1,67 +1,63 @@
 #pragma once
+
 #include "point2d.h"
 #include "vec2.h"
 
 #include <cstdint>
 
 namespace common::math {
-/**
- * @brief Класс вычислителной геометрии
- */
-class Geometry{
 
+/**
+ * @brief geometry algorithms.
+ */
+class Geometry {
 public:
     /**
-     * @brief Проверяет, находится ли точка (курсор) внутри окружности (узла)
-     * включая границу окружности
-     * @param point Координаты проверяемой точки.
-     * @param center Координаты центра окружности.
-     * @param radius Радиус окружности.
-     * @return true - точка находится внутри окружности, false - не находится
+     * @brief Checks whether a point (e.g., cursor) lies inside or on the boundary of a circle (e.g., node).
+     * @param point Coordinates of the point to test.
+     * @param center Coordinates of the circle's center.
+     * @param radius Radius of the circle.
+     * @return @c true if the point is inside or on the circle's boundary, @c false otherwise.
      */
-    [[nodiscard]] static bool isPointInCircle(Point2D /*point*/, Point2D /*center*/, std::uint32_t /*radius*/){
-        return false;
-    }
+    [[nodiscard]] static bool isPointInCircle(Point2D point, Point2D center, std::uint32_t radius);
+
     /**
-     * @brief Проверяет, пересекаются ли два отрезка на плоскости
-     * Определяет наличие хотя бы одной общей точки у отрезков [a1, a2] и [b1, b2],
-     * включая граничные случаи (коллинеарное наложение). // ??если пересекаются концами это граничный случай ?
-     * @param a1 Начальная точка первого отрезка.
-     * @param a2 Конечная точка первого отрезка.
-     * @param b1 Начальная точка второго отрезка.
-     * @param b2 Конечная точка второго отрезка.
-     * @return true - отрезки пересекаются, false отрезки не пересекаются
+     * @brief Checks whether two line segments intersect on a 2D plane.
+     * Determines if segments [a1, a2] and [b1, b2] share at least one common point,
+     * including edge cases such as endpoint contact and collinear overlap.
+     * @param a1 Start point of the first segment.
+     * @param a2 End point of the first segment.
+     * @param b1 Start point of the second segment.
+     * @param b2 End point of the second segment.
+     * @return @c true if the segments intersect, @c false otherwise.
      */
-     [[nodiscard]] static bool segmentsIntersect(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/){
-        return false;
-    }
+    [[nodiscard]] static bool segmentsIntersect(Point2D a1, Point2D a2, Point2D b1, Point2D b2);
 
 private:
     /**
-     * @brief Проверка пересечения ограничивающих прямоугольников каждого отрезка
-     * пересечением считаеется если у прямоугольников есть одна общая точка
-     * @param a1 Начальная точка первого отрезка.
-     * @param a2 Конечная точка первого отрезка.
-     * @param b1 Начальная точка второго отрезка.
-     * @param b2 Конечная точка второго отрезка.
-     * @return true прямоугольники пересекаются, false - не пересекаются
+     * @brief Checks whether the axis-aligned bounding boxes (AABBs) of two segments overlap.
+     *
+     * Bounding boxes are considered overlapping if they share at least one point (including edges/corners).
+     *
+     * @param a1 Start point of the first segment.
+     * @param a2 End point of the first segment.
+     * @param b1 Start point of the second segment.
+     * @param b2 End point of the second segment.
+     * @return @c true if the bounding boxes overlap, @c false otherwise.
      */
-     [[nodiscard]] static bool boundingBoxesOverlap(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/){
-        return false;
-    }
+    [[nodiscard]] static bool boundingBoxesOverlap(Point2D a1, Point2D a2, Point2D b1, Point2D b2);
 
-     /**
-      * @brief Определяет ориентацию упорядоченной тройки точек (p, q, r) на плоскости.
-      * Вычисляет направление поворота при переходе от вектора pq к вектору qr.
-      * @param p Первая (начальная) точка.
-      * @param q Вторая (опорная) точка.
-      * @param r Третья (конечная) точка.
-      * @return 0, если точки коллинеарны (лежат на одной прямой);
-      *         1, если поворот направлен по часовой стрелке;
-      *        -1 (или 2), если поворот направлен против часовой стрелки.
-      */
-     [[nodiscard]] static int orientation(Point2D /*p*/, Point2D /*q*/, Point2D /*r*/){
-        return 0;
-    }
+    /**
+     * @brief Determines the orientation of an ordered triplet of 2D points (p, q, r).
+     * Computes the turn direction when moving from vector pq to vector qr.
+     * @param p First (start) point.
+     * @param q Second (pivot) point.
+     * @param r Third (end) point.
+     * @return 0 if the points are collinear;
+     *         1 if the orientation is clockwise;
+     *        -1 if the orientation is counterclockwise.
+     */
+    [[nodiscard]] static int orientation(Point2D p, Point2D q, Point2D r);
 };
-}// namespace common::math
+
+} // namespace common::math
