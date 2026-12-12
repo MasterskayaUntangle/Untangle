@@ -62,25 +62,18 @@ struct Vec2 {
      * @note Each resulting component is clamped to the std::int32_t range.
      */
     [[nodiscard]] static constexpr Vec2 fromPoints(Point2D from, Point2D to) noexcept {
-        const auto dx = static_cast<std::int64_t>(to.x) - static_cast<std::int64_t>(from.x);
-        const auto dy = static_cast<std::int64_t>(to.y) - static_cast<std::int64_t>(from.y);
+        constexpr auto minVal = static_cast<std::int64_t>(std::numeric_limits<std::int32_t>::min());
+        constexpr auto maxVal = static_cast<std::int64_t>(std::numeric_limits<std::int32_t>::max());
 
-        const auto clampedDx =
-            std::clamp(dx, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
-        const auto clampedDy =
-            std::clamp(dy, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
+        const auto dx = static_cast<std::int64_t>(to.x) - from.x;
+        const auto dy = static_cast<std::int64_t>(to.y) - from.y;
 
-        return Vec2{static_cast<std::int32_t>(clampedDx), static_cast<std::int32_t>(clampedDy)};
+        return Vec2{
+            static_cast<std::int32_t>(std::clamp(dx, minVal, maxVal)),
+            static_cast<std::int32_t>(std::clamp(dy, minVal, maxVal))
+        };
     }
-
-    /**
-     * @brief Calculates the dot product of two vectors.
-     * @param other The second vector.
-     * @return The scalar product calculated as dx * other.dx + dy * other.dy.
-     * @note Multiplications are performed using std::int64_t to avoid
-     *       32-bit integer overflow.
-     * @pre The final result must fit within the std::int64_t range.
-     */
+    /** |a| * |b| * cos(theta) */
     [[nodiscard]] constexpr std::int64_t dot(const Vec2& other) const noexcept {
         return static_cast<std::int64_t>(dx) * other.dx + static_cast<std::int64_t>(dy) * other.dy;
     }
