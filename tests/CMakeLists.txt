@@ -1,4 +1,5 @@
 add_executable(untangle_tests
+    common/test_serializer.cpp
     common_tests.cpp
     client_tests.cpp
     server_tests.cpp

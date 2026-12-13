@@ -36,9 +36,9 @@ else()
 endif()
 
 # Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
-add_library(common_lib INTERFACE)
-target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(common_lib INTERFACE
+add_library(common_lib STATIC src/common/protocol/serializer.cpp)
+target_include_directories(common_lib PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(common_lib PUBLIC
     Boost::headers  # asio (header-only)
     Threads::Threads
     nlohmann_json::nlohmann_json
