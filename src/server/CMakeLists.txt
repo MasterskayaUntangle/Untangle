@@ -5,7 +5,7 @@ add_library(untangle_server_lib STATIC
    tcp_server.h
 )
 
-target_include_directories(untangle_server_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(untangle_server_lib PUBLIC ${PROJECT_SOURCE_DIR}/src)
 
 # Общие предупреждения и common_lib.
 # PUBLIC: чтобы тесты могли линковаться с untangle_server_lib
