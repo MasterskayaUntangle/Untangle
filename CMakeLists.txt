@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.30)
 
 project(untangle CXX)
 set(CMAKE_CXX_STANDARD 20)
@@ -16,9 +16,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 # Dependencies
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(Boost REQUIRED CONFIG COMPONENTS system)
-#find_package(Boost REQUIRED COMPONENTS asio)
-find_package(Boost 1.83 REQUIRED)
+find_package(Boost REQUIRED)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 if(WIN32)
     find_package(SFML 3 REQUIRED COMPONENTS Main)
@@ -89,15 +87,28 @@ add_subdirectory(src/server)
 enable_testing()
 add_subdirectory(tests)
 
-# ctags
-include(cmake/tags.cmake)
-
+# Generate ctags (optional)
+find_program(CTAGS ctags)
+set(CTAGS_ARGS
+    -R
+    --c++-kinds=+p      # add function prototypes
+    --fields=+iaS       # add inheritance, access, signature
+    --extras=+q         # add fully qualified names
+    --exclude=build     # skip generated files
+    --exclude=static    # skip third-party code
+)
 if(CTAGS)
     add_custom_command(
         TARGET untangle_client POST_BUILD
         COMMAND ${CTAGS} ${CTAGS_ARGS} .
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Auto-generating ctags after build"
+        VERBATIM
+    )
+    add_custom_target(tags
+        COMMAND ${CTAGS} ${CTAGS_ARGS} .
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        COMMENT "Manually generating ctags (make tags)"
         VERBATIM
     )
 endif()
