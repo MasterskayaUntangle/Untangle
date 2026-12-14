@@ -36,48 +36,10 @@ else()
     )
 endif()
 
-<<<<<<< HEAD
-# Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
-add_library(common_lib INTERFACE)
-target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(common_lib INTERFACE
-    Boost::headers  # asio (header-only)
-    Threads::Threads
-    nlohmann_json::nlohmann_json
-    spdlog::spdlog
-)
-
-add_executable(untangle_client
-    src/client/main.cpp
-)
-set_target_properties(untangle_client PROPERTIES
-    WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
-)
-target_link_libraries(untangle_client PRIVATE
-    project_warnings
-    common_lib
-    SFML::System
-    SFML::Window
-    SFML::Graphics
-    ImGui-SFML::ImGui-SFML
-)
-if(WIN32)
-    target_link_libraries(untangle_client PRIVATE SFML::Main)
-endif()
-
-add_executable(untangle_server
-    src/server/main.cpp
-)
-target_link_libraries(untangle_server PRIVATE
-    project_warnings
-    common_lib
-)
-=======
 # Subprojects
 add_subdirectory(src/common)
 add_subdirectory(src/client)
 add_subdirectory(src/server)
->>>>>>> d010bd9 (decomposition CMakeLists)
 
 # Tests
 enable_testing()
