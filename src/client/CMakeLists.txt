@@ -15,6 +15,8 @@ add_library(untangle_client_lib STATIC
     ui/ui_manager.h
 )
 
+target_include_directories(untangle_client_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 target_link_libraries(untangle_client_lib PUBLIC
     project_warnings
     common_lib
