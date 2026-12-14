@@ -19,9 +19,7 @@ public:
      * @param radius Радиус окружности.
      * @return true - точка находится внутри окружности, false - не находится
      */
-    [[nodiscard]] static bool isPointInCircle(Point2D /*point*/, Point2D /*center*/, std::uint32_t /*radius*/){
-        return false;
-    }
+    [[nodiscard]] static bool isPointInCircle(Point2D point, Point2D center, std::uint32_t radius);
     /**
      * @brief Проверяет, пересекаются ли два отрезка на плоскости
      * Определяет наличие хотя бы одной общей точки у отрезков [a1, a2] и [b1, b2],
