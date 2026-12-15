@@ -9,6 +9,8 @@ namespace common::math {
 
 /**
  * @brief geometry algorithms.
+ * @note All point coordinates passed to the methods of this class are expected
+ *       to be within the range [0, INT32_MAX]
  */
 class Geometry {
 public:
@@ -54,8 +56,8 @@ private:
      * @param q Second (pivot) point.
      * @param r Third (end) point.
      * @return 0 if the points are collinear;
-     *         1 if the orientation is clockwise;
-     *        -1 if the orientation is counterclockwise.
+     *         1 if the orientation is counterclockwise;
+     *        -1 if the orientation is clockwise.
      */
     [[nodiscard]] static int orientation(Point2D p, Point2D q, Point2D r);
 };

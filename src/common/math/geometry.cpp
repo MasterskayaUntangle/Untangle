@@ -2,9 +2,8 @@
 #include "vec2.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
-
+#include <iostream>
 namespace common::math {
 
 namespace {
@@ -26,7 +25,7 @@ bool Geometry::isPointInCircle(Point2D point, Point2D center, std::uint32_t radi
     int64_t dx = static_cast<int64_t>(point.x) - center.x;
     int64_t dy = static_cast<int64_t>(point.y) - center.y;
     uint64_t r = static_cast<uint64_t>(radius);
-    return static_cast<uint64_t>(dx * dx + dy * dy) < (r * r);
+    return static_cast<uint64_t>(dx * dx + dy * dy) <= (r * r);
 }
 
 bool Geometry::segmentsIntersect(Point2D a1, Point2D a2, Point2D b1, Point2D b2) {
