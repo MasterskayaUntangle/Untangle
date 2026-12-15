@@ -10,10 +10,12 @@
 #include "client/ui/ui_action.h"
 
 namespace client::config {
+
 struct ClientConfig;
 }
 
 namespace common::protocol {
+
 struct RoomInfoDto;
 }
 
