@@ -8,13 +8,13 @@
 #include "ui_action.h"
 
 namespace client::config{
-class ClientConfig;
+struct ClientConfig;
 }
 namespace common::protocol {
     struct RoomInfoDto;
 }
 namespace client::session {
-class IGameSession;
+class RemoteGameSession;
 struct GameViewState;
 }
 
@@ -40,10 +40,11 @@ public:
          return {};
     }
     UiAction renderGameHud(const session::GameViewState& /*state*/,
-                           session::IGameSession* /*remote*/){
+                           session::RemoteGameSession* remote = nullptr){
          return {};
     }
 private:
+    bool show_connect_popup_{false};
     sf::RenderWindow& window_;
     std::optional<std::string> error_message_;
 };
