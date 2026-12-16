@@ -5,31 +5,15 @@
 #include <span>
 #include <vector>
 
-namespace common::protocol {
+#include "packet_types.h"
 
-enum class EPacketType : std::uint8_t {
-    AuthHello = 1,
-    RequestLobby = 2,
-    CreateRoom = 3,
-    JoinRoom = 4,
-    LeaveRoom = 5,
-    SelectNode = 6,
-    MoveNode = 7,
-    ReleaseNode = 8,
-    ChatMessage = 9,
-    Welcome = 100,
-    LobbySnapshot = 101,
-    RoomJoined = 102,
-    GameStateSnapshot = 103,
-    ChatBroadcast = 104,
-    ErrorNotice = 105
-};
+namespace common::protocol {
 
 /**
  * @brief Сетевой кадр.
  */
 struct FrameView {
-    EPacketType type;
+    PacketType type;
     std::span<const uint8_t> payload;
 };
 
@@ -48,7 +32,8 @@ public:
      * @param payload данные на отправку
      * @return буфер, содержащий заголовок и прикладные данные
      */
-    std::vector<uint8_t> encode(EPacketType /*type*/, std::span<const uint8_t> /*payload*/) {
+
+    std::vector<uint8_t> encode(PacketType /*type*/, std::span<const uint8_t> /*payload*/) {
         return std::vector<uint8_t>();
     }
 
