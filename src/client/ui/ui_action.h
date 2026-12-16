@@ -11,7 +11,7 @@ struct StartLocalAction{
     std::uint32_t level_index{0};
 };
 struct ConnectServerAction{
-    std::uint32_t host;
+    std::string host;
     std::uint16_t port;
     std::string nickname;
 };
@@ -36,6 +36,6 @@ struct ExitToMenuAction{
 };
 
 using UiAction = std::variant<NoAction, StartLocalAction, ConnectServerAction, RefreshLobbyAction, CreateRoomAction,
-                              CreateRoomAction, JoinRoomAction, SendChatAction, ExitToMenuAction>;
+                              JoinRoomAction, SendChatAction, ExitToMenuAction>;
 }//client::app_ui
 
