@@ -1,13 +1,20 @@
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <gtest/gtest.h>
 #include <initializer_list>
+#include <optional>
+#include <span>
 #include <stdexcept>
+#include <vector>
 
 #include "common/protocol/frame_codec.h"
+#include "common/protocol/packet_types.h"
 
 namespace {
 
-using common::protocol::EPacketType;
 using common::protocol::FrameCodec;
+using common::protocol::PacketType;
 using Bytes = std::vector<std::uint8_t>;
 
 // Вспомогательные функции
@@ -15,9 +22,9 @@ using Bytes = std::vector<std::uint8_t>;
 // Формирует кадр вручную, без использования FrameCodec::encode()
 // Нужен для тестирования декодирования без использования кодирования.
 // [Length: 4 байта | Type: 1 байт | Payload: N байтов]
-Bytes makeRawFrame(EPacketType type, const Bytes& bytes) {
+Bytes makeRawFrame(PacketType type, const Bytes& bytes) {
     Bytes out;
-    std::uint32_t length = bytes.size() + 1;
+    const auto length = static_cast<std::uint32_t>(bytes.size() + 1);
     out.push_back(static_cast<uint8_t>(length >> 24));
     out.push_back(static_cast<uint8_t>(length >> 16));
     out.push_back(static_cast<uint8_t>(length >> 8));
@@ -43,7 +50,7 @@ Bytes join(std::initializer_list<Bytes> parts) {
 // 1. Наличие полного кадра.
 // 2. Соответствие типа пакета ожидаемому типу.
 // 3. Соответствие payload ожидаемым байтам.
-void expectFrame(FrameCodec& codec, EPacketType type, const Bytes& bytes) {
+void expectFrame(FrameCodec& codec, PacketType type, const Bytes& bytes) {
     auto fv = codec.tryPopFrame();
     ASSERT_TRUE(fv.has_value());
     EXPECT_EQ(fv->type, type);
@@ -55,7 +62,7 @@ void expectFrame(FrameCodec& codec, EPacketType type, const Bytes& bytes) {
 // Тестирование кодирования одиночного пакета
 TEST(FrameCodecTest, EncodeSingleFrame) {
     FrameCodec codec;
-    auto type = EPacketType::AuthHello;
+    auto type = PacketType::AuthHello;
     Bytes payload{1, 2};
     auto actual = codec.encode(type, payload);
 
@@ -66,7 +73,7 @@ TEST(FrameCodecTest, EncodeSingleFrame) {
 // Тестирование декодирования, тест без encode()
 TEST(FrameCodecTest, DecodeSingleFrame) {
     FrameCodec codec;
-    auto type = EPacketType::AuthHello;
+    auto type = PacketType::AuthHello;
     Bytes frame{0, 0, 0, 3, 1, 1, 2};
     Bytes payload{1, 2};
     codec.feed(frame);
@@ -77,15 +84,15 @@ TEST(FrameCodecTest, DecodeSingleFrame) {
 // Тестирование склейки 3-ёх пакетов в один feed, тест без encode()
 TEST(FrameCodecTest, MultipleFrames) {
     FrameCodec codec;
-    auto type1 = EPacketType::AuthHello;
+    auto type1 = PacketType::AuthHello;
     Bytes payload1{1, 2};
     auto frame1 = makeRawFrame(type1, payload1);
 
-    auto type2 = EPacketType::CreateRoom;
+    auto type2 = PacketType::CreateRoom;
     Bytes payload2{3, 4, 5};
     auto frame2 = makeRawFrame(type2, payload2);
 
-    auto type3 = EPacketType::JoinRoom;
+    auto type3 = PacketType::JoinRoom;
     Bytes payload3{6};
     auto frame3 = makeRawFrame(type3, payload3);
 
@@ -102,7 +109,7 @@ TEST(FrameCodecTest, MultipleFrames) {
 // Тестирование побайтоого ввода
 TEST(FrameCodecTest, ByteByByte) {
     FrameCodec codec;
-    auto type = EPacketType::AuthHello;
+    auto type = PacketType::AuthHello;
     Bytes payload{1, 2};
     auto frame = makeRawFrame(type, payload);
 
@@ -121,7 +128,7 @@ TEST(FrameCodecTest, ByteByByte) {
 // Тестирование декодирования пустого кадра
 TEST(FrameCodecTest, EmptyPayload) {
     FrameCodec codec;
-    auto type = EPacketType::AuthHello;
+    auto type = PacketType::AuthHello;
     Bytes payload{};
     auto frame = makeRawFrame(type, payload);
 
@@ -130,13 +137,22 @@ TEST(FrameCodecTest, EmptyPayload) {
     EXPECT_FALSE(codec.tryPopFrame().has_value());
 }
 
-// Тестирование на защиту от превышения лимита длины при отправке
+// Тестирование на защиту от превышения лимита длины на 1 байт при отправке
 TEST(FrameCodecTest, PayloadTooLarge) {
     FrameCodec codec;
-    auto type = EPacketType::AuthHello;
+    auto type = PacketType::AuthHello;
     Bytes payload(FrameCodec::kMaxPayloadSize, 0);
 
     EXPECT_THROW(codec.encode(type, payload), std::runtime_error);
+}
+
+// Тестирование максимально допустимой длины при отправке
+TEST(FrameCodecTest, MaxSizePayload) {
+    FrameCodec codec;
+    auto type = PacketType::AuthHello;
+    Bytes payload(FrameCodec::kMaxPayloadSize - 1, 0);
+
+    EXPECT_NO_THROW(codec.encode(type, payload));
 }
 
 // тест на защиту от превышения лимита длины при получении
@@ -157,7 +173,7 @@ TEST(FrameCodecTest, ZeroLengthFrame) {
 // Тестирование кодирования и декодирования вместе
 TEST(FrameCodecTest, RoundTrip) {
     FrameCodec codec;
-    auto type = EPacketType::AuthHello;
+    auto type = PacketType::AuthHello;
     Bytes payload{1, 2};
     auto actual = codec.encode(type, payload);
 
@@ -166,6 +182,52 @@ TEST(FrameCodecTest, RoundTrip) {
     expectFrame(codec, type, payload);
 
     EXPECT_FALSE(codec.tryPopFrame().has_value());
+}
+
+// Тестирование очистки буфера
+TEST(FrameCodecTest, ClearBuffer) {
+    FrameCodec codec;
+    auto type = PacketType::AuthHello;
+    Bytes payload{1, 2};
+    auto frame = makeRawFrame(type, payload);
+    std::span<const std::uint8_t> part_frame(frame.data(), 3);
+
+    codec.feed(part_frame);
+    EXPECT_EQ(codec.tryPopFrame(), std::nullopt);
+    codec.clear();
+
+    codec.feed(frame);
+    expectFrame(codec, type, payload);
+}
+
+TEST(FrameCodecTest, RepeatFrames) {
+    FrameCodec codec;
+    auto type = PacketType::AuthHello;
+    Bytes payload(100, 1);
+    auto frame = makeRawFrame(type, payload);
+
+    for (std::size_t i = 0; i < 1000; ++i) {
+        codec.feed(frame);
+        expectFrame(codec, type, payload);
+    }
+
+    EXPECT_FALSE(codec.tryPopFrame().has_value());
+}
+
+// Тестирование получения неполного заголовка
+TEST(FrameCodecTest, PartHeader) {
+    FrameCodec codec;
+    auto type = PacketType::AuthHello;
+    Bytes payload{1, 2};
+    auto frame = makeRawFrame(type, payload);
+    std::span<const std::uint8_t> part_frame(frame.data(), 2);
+
+    codec.feed(part_frame);
+    EXPECT_EQ(codec.tryPopFrame(), std::nullopt);
+
+    std::span<const std::uint8_t> part2_frame(frame.data() + 2, frame.size() - 2);
+    codec.feed(part2_frame);
+    expectFrame(codec, type, payload);
 }
 
 }  // namespace
