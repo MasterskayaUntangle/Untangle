@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <gtest/gtest.h>
-#include <initializer_list>
+#include <numeric>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -22,26 +22,38 @@ using Bytes = std::vector<std::uint8_t>;
 // Формирует кадр вручную, без использования FrameCodec::encode()
 // Нужен для тестирования декодирования без использования кодирования.
 // [Length: 4 байта | Type: 1 байт | Payload: N байтов]
-Bytes makeRawFrame(PacketType type, const Bytes& bytes) {
-    Bytes out;
-    const auto length = static_cast<std::uint32_t>(bytes.size() + 1);
-    out.push_back(static_cast<uint8_t>(length >> 24));
-    out.push_back(static_cast<uint8_t>(length >> 16));
-    out.push_back(static_cast<uint8_t>(length >> 8));
-    out.push_back(static_cast<uint8_t>(length));
-    out.push_back(static_cast<uint8_t>(type));
-    out.insert(out.end(), bytes.begin(), bytes.end());
-    return out;
+Bytes makeRawFrame(PacketType type, const Bytes& payload) {
+    constexpr std::size_t kLengthSize = sizeof(std::uint32_t);
+    constexpr std::size_t kTypeSize = sizeof(std::uint8_t);
+    const std::uint32_t length = static_cast<std::uint32_t>(payload.size() + kTypeSize);
+    Bytes frame;
+    frame.reserve(kLengthSize + kTypeSize + payload.size());
+
+    frame.push_back(static_cast<std::uint8_t>(length >> 24));
+    frame.push_back(static_cast<std::uint8_t>(length >> 16));
+    frame.push_back(static_cast<std::uint8_t>(length >> 8));
+    frame.push_back(static_cast<std::uint8_t>(length));
+    frame.push_back(static_cast<std::uint8_t>(type));
+    frame.insert(frame.end(), payload.begin(), payload.end());
+    return frame;
 }
 
 // Функция для объединения нескольких векторов
 // Используется для имитации ситуации, когда несколько кадров
 // приходят по TCP в одном блоке данных
-Bytes join(std::initializer_list<Bytes> parts) {
+Bytes join(std::span<const Bytes> parts) {
+    std::size_t size =
+        std::accumulate(parts.begin(), parts.end(), std::size_t{0}, [](std::size_t acc, const Bytes& part) {
+            return acc + part.size();
+        });
+
     Bytes out;
-    for (const auto& p : parts) {
-        out.insert(out.end(), p.begin(), p.end());
+    out.reserve(size);
+
+    for (const auto& part : parts) {
+        out.insert(out.end(), part.begin(), part.end());
     }
+
     return out;
 }
 
@@ -50,11 +62,11 @@ Bytes join(std::initializer_list<Bytes> parts) {
 // 1. Наличие полного кадра.
 // 2. Соответствие типа пакета ожидаемому типу.
 // 3. Соответствие payload ожидаемым байтам.
-void expectFrame(FrameCodec& codec, PacketType type, const Bytes& bytes) {
+void expectFrame(FrameCodec& codec, PacketType type, const Bytes& payload) {
     auto fv = codec.tryPopFrame();
     ASSERT_TRUE(fv.has_value());
     EXPECT_EQ(fv->type, type);
-    EXPECT_TRUE(std::ranges::equal(fv->payload, bytes));
+    EXPECT_EQ(Bytes(fv->payload.begin(), fv->payload.end()), payload);
 }
 
 // Тестирование
@@ -96,7 +108,9 @@ TEST(FrameCodecTest, MultipleFrames) {
     Bytes payload3{6};
     auto frame3 = makeRawFrame(type3, payload3);
 
-    std::vector<uint8_t> vec = join({frame1, frame2, frame3});
+    std::vector parts{std::move(frame1), std::move(frame2), std::move(frame3)};
+    Bytes vec = join(parts);
+
     codec.feed(vec);
 
     expectFrame(codec, type1, payload1);
@@ -114,8 +128,9 @@ TEST(FrameCodecTest, ByteByByte) {
     auto frame = makeRawFrame(type, payload);
 
     ASSERT_FALSE(frame.empty());
-    for (size_t i = 0; i < frame.size(); ++i) {
-        std::span<const uint8_t> byte(&frame[i], 1);
+    std::span<const std::uint8_t> all{frame};
+    for (std::size_t i = 0; i < frame.size(); ++i) {
+        auto byte = all.subspan(i, 1);
         codec.feed(byte);
         if (i == frame.size() - 1) {
             expectFrame(codec, type, payload);
@@ -165,7 +180,7 @@ TEST(FrameCodecTest, ReceivedPayloadTooLarge) {
 
 TEST(FrameCodecTest, ZeroLengthFrame) {
     FrameCodec codec;
-    Bytes frame{0, 0, 0, 0, 0};
+    Bytes frame{0, 0, 0, 0};
     codec.feed(frame);
     EXPECT_THROW((void)codec.tryPopFrame(), std::runtime_error);
 }
@@ -178,9 +193,7 @@ TEST(FrameCodecTest, RoundTrip) {
     auto actual = codec.encode(type, payload);
 
     codec.feed(actual);
-
     expectFrame(codec, type, payload);
-
     EXPECT_FALSE(codec.tryPopFrame().has_value());
 }
 
