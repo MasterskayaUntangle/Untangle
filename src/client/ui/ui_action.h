@@ -19,6 +19,7 @@ struct ConnectServerAction {
 
     std::string host;
     std::uint16_t port{DefaultPort};
+
     std::string nickname;
 };
 
