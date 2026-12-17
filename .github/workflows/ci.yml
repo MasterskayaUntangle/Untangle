@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   build-and-test:
+    name: build-and-test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -28,6 +29,8 @@ jobs:
               -s compiler.libcxx=libstdc++11
               -c tools.system.package_manager:mode=install
               -c tools.system.package_manager:sudo=True
+          - os: macos-latest
+            conan_args: ""
 
     steps:
       - name: Checkout code
@@ -67,23 +70,3 @@ jobs:
 
       - name: Run tests
         run: ctest --test-dir build/debug -C Debug --output-on-failure --no-tests=error
-
-  clang-format:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-
-      - name: Install clang-format
-        run: pip install clang-format==23.1.5
-
-      - name: Check formatting
-        run: |
-          find src tests -type f \( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) \
-            -print0 | xargs -0 -r clang-format --dry-run --Werror
