@@ -44,7 +44,14 @@ target_link_libraries(common_lib INTERFACE
     nlohmann_json::nlohmann_json
     spdlog::spdlog
 )
+add_library(untangle_client_lib STATIC
+    src/client/session/remote_game_session.cpp
+)
 
+target_link_libraries(untangle_client_lib
+    PUBLIC common_lib
+    PRIVATE project_warnings
+)
 add_executable(untangle_client
     src/client/main.cpp
 )
