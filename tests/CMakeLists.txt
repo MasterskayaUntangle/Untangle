@@ -5,6 +5,7 @@ add_executable(untangle_tests
     common/test_logger.cpp
     common/geometry_tests.cpp
     client/sfml_renderer_tests.cpp
+    client/test_remote_session.cpp
     ${PROJECT_SOURCE_DIR}/src/client/ui/sfml_renderer.cpp
     ${PROJECT_SOURCE_DIR}/src/common/math/geometry.cpp
     ${PROJECT_SOURCE_DIR}/src/common/game/graph.cpp
@@ -14,12 +15,12 @@ add_executable(untangle_tests
 target_link_libraries(untangle_tests PRIVATE
     project_warnings
     common_lib
+    untangle_client_lib
     GTest::gtest_main
     Threads::Threads
     SFML::Graphics
     SFML::Window
     SFML::System
-    
 )
 
 include(GoogleTest)
