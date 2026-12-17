@@ -3,11 +3,26 @@
 
 #include <nlohmann/json.hpp>
 #include <fstream>
+#include <system_error>
+#include <stdexcept>
+
+namespace fs = std::filesystem;
 
 namespace client::config {
 
 // save() - Сохраняет настройки в файл конфигурации. Возвращает true, если сохранение прошло успешно, иначе false.
 bool ClientConfigStorage::save(const ClientConfig& config) {
+
+    if (file_path_.has_parent_path()) {
+        std::error_code ec;
+        fs::create_directories(file_path_.parent_path(), ec);
+
+        if (ec) {
+        
+        LOG_ERROR("Failed to create config directorty: {}", ec.message());
+            return false;
+        }
+    }
 
     nlohmann::json j;
 
@@ -19,20 +34,51 @@ bool ClientConfigStorage::save(const ClientConfig& config) {
     j["locale"] = config.locale;
     j["server_port"] = config.server_port;
 
-    std::ofstream file_(file_path_);
+    std::string data;
 
-    if (!file_) {
-        LOG_ERROR("Failed to open config file for writing: {}", file_path_.string());
+    try {
+        data = j.dump(4);
+    } catch (const nlohmann::json::exception& error) {
+        LOG_ERROR("Failed to serialize config to JSON: {}", error.what());
         return false;
     }
 
-    file_ << j.dump(4);
+    auto temp_path = file_path_;
+    temp_path += ".tmp";
+
+    std::ofstream file_(temp_path);
+
+    if (!file_) {
+        LOG_ERROR("Failed to open config file for writing: {}", temp_path.string());
+        return false;
+    }
+
+    file_ << data;
+    file_.flush();
+
+    if (file_.fail()) {
+        LOG_ERROR("Failed to write config file: {}", temp_path.string());
+        file_.close();
+        std::error_code ec;
+        fs::remove(temp_path, ec);
+        return false;
+    }
 
     file_.close();
 
-    if (!file_) {
+    if (file_.fail()) {
+        LOG_ERROR("Failed to close config file: {}", temp_path.string());
+        std::error_code ec;
+        fs::remove(temp_path, ec);
+        return false;
+    }
 
-        LOG_ERROR("Failed to write config file: {}", file_path_.string());
+    std::error_code ec;
+    fs::rename(temp_path, file_path_, ec);
+
+    if (ec) {
+        LOG_ERROR("Failed to replace config file: {}", ec.message());
+        fs::remove(temp_path, ec);
         return false;
     }
 
@@ -46,27 +92,40 @@ ClientConfig ClientConfigStorage::load() {
     ClientConfig config;
     std::ifstream file_(file_path_);
     if (!file_) {
-        LOG_WARN("Config file not found: {}. Using default configuration.", file_path_.string());
+        std::error_code ec;
 
-        save(config);
+        if (!fs::exists(file_path_, ec) && !ec) {
+            LOG_WARN("Config file not found: {}. Using default configuration.", file_path_.string());
+
+            if (!save(config)) {
+                LOG_ERROR("Failed to save default configuration: {}", file_path_.string());
+            }
+        } else {
+            LOG_WARN("Failed to open config file: {}", file_path_.string());
+        }
 
         return config;
     }
-    try {
+
+       try {
         nlohmann::json j;
 
         file_ >> j;
 
-        j.at("max_unlocked_level").get_to(config.max_unlocked_level);
-        j.at("window_width").get_to(config.window_width);
-        j.at("window_height").get_to(config.window_height);
-        j.at("last_nickname").get_to(config.last_nickname);
-        j.at("server_host").get_to(config.server_host);
-        j.at("locale").get_to(config.locale);
-        j.at("server_port").get_to(config.server_port);
+        if (!j.is_object()) {
+            throw std::runtime_error("Config must be a JSON object");
+        }
+
+        config.max_unlocked_level = j.value("max_unlocked_level", config.max_unlocked_level);
+        config.window_width = j.value("window_width", config.window_width);
+        config.window_height = j.value("window_height", config.window_height);
+        config.last_nickname = j.value("last_nickname", config.last_nickname);
+        config.server_host = j.value("server_host", config.server_host);
+        config.locale = j.value("locale", config.locale);
+        config.server_port = j.value("server_port", config.server_port);
     }
 
-        catch (const nlohmann::json::exception& error) {
+        catch (const std::exception& error) {
             LOG_WARN("Failed to parse config file: {}. Using default configuration. Error: {}",
                 file_path_.string(),
                 error.what());
@@ -75,7 +134,9 @@ ClientConfig ClientConfigStorage::load() {
 
         config = ClientConfig{};
 
-        save(config);
+        if (!save(config)) {
+            LOG_ERROR("Failed to save default configuration: {}", file_path_.string());
+        }   
         }
 
     return config;
