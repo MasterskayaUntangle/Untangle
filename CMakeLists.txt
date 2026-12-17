@@ -45,6 +45,15 @@ target_link_libraries(common_lib INTERFACE
     spdlog::spdlog
 )
 
+add_library(client_config_lib STATIC
+    src/client/config/client_config.cpp
+)
+
+target_link_libraries(client_config_lib
+    PUBLIC common_lib
+    PRIVATE project_warnings
+)
+
 add_executable(untangle_client
     src/client/main.cpp
 )
@@ -54,6 +63,7 @@ set_target_properties(untangle_client PROPERTIES
 target_link_libraries(untangle_client PRIVATE
     project_warnings
     common_lib
+    client_config_lib
     SFML::System
     SFML::Window
     SFML::Graphics
