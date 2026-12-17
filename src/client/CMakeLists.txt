@@ -27,16 +27,16 @@ target_link_libraries(untangle_client_lib PUBLIC
     ImGui-SFML::ImGui-SFML
 )
 
-if(WIN32)
-    target_link_libraries(untangle_client_lib PUBLIC SFML::Main)
-endif()
-
 # Исполняемый файл
 add_executable(untangle_client
     main.cpp
 )
 
 target_link_libraries(untangle_client PRIVATE untangle_client_lib)
+
+if(WIN32)
+    target_link_libraries(untangle_client PUBLIC SFML::Main)
+endif()
 
 # Свойство применяется к исполняемому файлу.
 set_target_properties(untangle_client PROPERTIES

@@ -29,7 +29,7 @@ find_package(GTest REQUIRED)
 # Project-wide compiler warnings
 add_library(project_warnings INTERFACE)
 if(MSVC)
-    target_compile_options(project_warnings INTERFACE /W4 /WX)
+    target_compile_options(project_warnings INTERFACE /W4 /WX /utf-8)
 else()
     target_compile_options(project_warnings INTERFACE
         -Wall -Wextra -Wpedantic -Werror
