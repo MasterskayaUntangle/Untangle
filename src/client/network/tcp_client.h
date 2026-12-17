@@ -1,48 +1,82 @@
 #pragma once
 
+#include <array>
 #include <atomic>
-#include <boost/asio.hpp>
-#include <cstdint>
+#include <boost/asio/executor_work_guard.hpp>  // net::executor_work_guard
+#include <boost/asio/io_context.hpp>           // net::io_context
+#include <boost/asio/ip/tcp.hpp>               // tcp::socket
+#include <boost/system.hpp>                    // sys::error_code
+#include <boost/system/detail/error_code.hpp>
+#include <cstddef>  // std::size_t
+#include <cstdint>  // std::uint*_t
 #include <deque>
-#include <memory>
+#include <memory>  // std::shared_ptr
 #include <mutex>
 #include <queue>
 #include <string>
-#include <thread>
-#include <utility>
+#include <thread>  // std::jthread
 #include <vector>
 
-#include "network_client.h"
+#include "common/protocol/frame_codec.h"  // common::protocol::FrameCodec
+#include "common/protocol/messages.h"     // common::protocol::AnyPacket
+#include "common/protocol/serializer.h"   // common::protocol::IPacketSerializer
+#include "network_client.h"               // client::network::INetworkClient
 
 namespace client::network {
 
-namespace asio = boost::asio;
-using tcp = asio::ip::tcp;
+namespace net = boost::asio;
+using tcp = net::ip::tcp;
+namespace sys = boost::system;
+
 class TcpClient : public INetworkClient {
+    static constexpr std::size_t kKiB = 1024;
+    static constexpr std::size_t kReadBufSize = 8 * kKiB;  // arbitrary
+
 public:
-    explicit TcpClient(std::shared_ptr<IPacketSerializer> serializer) : serializer_(std::move(serializer)) {}
+    explicit TcpClient(std::shared_ptr<common::protocol::IPacketSerializer> serializer);
+
     ~TcpClient() override;
 
+    /// @name Public API
+    /// @{
     void connect(const std::string& host, const std::uint16_t port) override;
     void disconnect() override;
     bool isConnected() const override;
-    void sendPacket(const AnyPacket& packet) override;
-    std::vector<AnyPacket> pollPackets() override;
+    void sendPacket(const common::protocol::AnyPacket& packet) override;
+    std::vector<common::protocol::AnyPacket> pollPackets() override;
+    /// @}
 
 private:
-    std::shared_ptr<IPacketSerializer> serializer_;
-    asio::io_context io_context_;
-    asio::executor_work_guard<asio::io_context::executor_type> work_guard_{io_context_.get_executor()};
-    std::jthread net_thread_;
-    tcp::socket socket_{io_context_};
-    std::atomic<bool> is_connected_ = false;
-    FrameCodec codec_;  // Кодирование сетевых кадров
-    std::mutex incoming_mutex_;
-    std::queue<AnyPacket> incoming_packets_;             // Хранение полученных пакетов
-    std::deque<std::vector<std::uint8_t>> write_queue_;  // Хранение байтов для отправки
-
+    /// @name Internal Helpers
+    /// @{
     void doRead();
     void doWrite();
+    /// @}
+
+    /// @name Asio completion handlers
+    /// @{
+    void onResolve(const sys::error_code& ec, tcp::resolver::results_type results);
+    void onConnect(const sys::error_code& ec, const tcp::endpoint& endpoint);
+    void onRead(const sys::error_code& ec, std::size_t nbytes);
+    /// @}
+
+private:
+    /// @name Data members
+    /// @{
+    std::shared_ptr<common::protocol::IPacketSerializer> serializer_;
+    // --- the order matters (safe destruction from bottom to top)
+    net::io_context ioc_;
+    tcp::socket socket_;
+    std::jthread net_thread_;
+    net::executor_work_guard<net::io_context::executor_type> work_guard_;
+    // ---
+    std::atomic<bool> is_connected_ = false;
+    std::array<std::uint8_t, kReadBufSize> read_buf_;
+    common::protocol::FrameCodec codec_;
+    std::mutex incoming_mutex_;
+    std::queue<common::protocol::AnyPacket> incoming_packets_;
+    std::deque<std::vector<std::uint8_t>> write_queue_;
+    /// @}
 };
 
 }  // namespace client::network
