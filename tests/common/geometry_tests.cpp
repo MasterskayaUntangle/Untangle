@@ -83,4 +83,20 @@ TEST(GeometrySuite, IsPointInsideCircleWithNegativeDifferences) {
     EXPECT_TRUE(result);
 }
 
+TEST(GeometrySuite, IsPointOnCircleBoundaryWithDiagonalOffset) {
+    Point2D point{103, 104};
+    Point2D center{100, 100};
+    std::uint32_t radius = 5;
+    bool result = Geometry::isPointInCircle(point, center, radius);
+    EXPECT_TRUE(result);
+}
+
+TEST(Geometryite, IsPointOutsideCircleWithDiagonalOffset) {
+    Point2D point{103, 104};
+    Point2D center{100, 100};
+    std::uint32_t radius = 4;
+    bool result = Geometry::isPointInCircle(point, center, radius);
+    EXPECT_FALSE(result);
+}
+
 }  // namespace common::math
