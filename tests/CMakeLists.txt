@@ -2,6 +2,7 @@ add_executable(untangle_tests
     common/test_math_primitives.cpp
     client_tests.cpp
     server_tests.cpp
+    common/geometry_tests.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE

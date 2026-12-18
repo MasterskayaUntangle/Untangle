@@ -15,12 +15,13 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(Boost REQUIRED COMPONENTS asio)
+#find_package(Boost REQUIRED COMPONENTS asio)
+find_package(Boost REQUIRED COMPONENTS headers)  # asio (header-only)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 if(WIN32)
     find_package(SFML 3 REQUIRED COMPONENTS Main)
 endif()
-find_package(ImGui-SFML REQUIRED)
+#find_package(ImGui-SFML REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(GTest REQUIRED)
@@ -35,10 +36,11 @@ else()
     )
 endif()
 
-# Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
-add_library(common_lib INTERFACE)
-target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(common_lib INTERFACE
+add_library(common_lib STATIC
+    src/common/math/geometry.cpp
+)
+target_include_directories(common_lib PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(common_lib PUBLIC
     Boost::headers  # asio (header-only)
     Threads::Threads
     nlohmann_json::nlohmann_json
@@ -54,10 +56,10 @@ set_target_properties(untangle_client PROPERTIES
 target_link_libraries(untangle_client PRIVATE
     project_warnings
     common_lib
-    SFML::System
-    SFML::Window
-    SFML::Graphics
-    ImGui-SFML::ImGui-SFML
+    #SFML::System
+    #SFML::Window
+    #SFML::Graphics
+    #ImGui-SFML::ImGui-SFML
 )
 if(WIN32)
     target_link_libraries(untangle_client PRIVATE SFML::Main)
