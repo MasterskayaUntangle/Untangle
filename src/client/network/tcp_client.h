@@ -51,6 +51,7 @@ private:
     /// @{
     void doRead();
     void doWrite();
+    void resetState();
     /// @}
 
     /// @name Asio completion handlers
@@ -58,24 +59,26 @@ private:
     void onResolve(const sys::error_code& ec, tcp::resolver::results_type results);
     void onConnect(const sys::error_code& ec, const tcp::endpoint& endpoint);
     void onRead(const sys::error_code& ec, std::size_t nbytes);
+    void onWrite(const sys::error_code& ec, std::size_t nbytes);
     /// @}
 
 private:
     /// @name Data members
     /// @{
     std::shared_ptr<common::protocol::IPacketSerializer> serializer_;
-    // --- the order matters (safe destruction from bottom to top)
-    net::io_context ioc_;
-    tcp::socket socket_;
-    std::jthread net_thread_;
-    net::executor_work_guard<net::io_context::executor_type> work_guard_;
-    // ---
     std::atomic<bool> is_connected_ = false;
     std::array<std::uint8_t, kReadBufSize> read_buf_;
     common::protocol::FrameCodec codec_;
     std::mutex incoming_mutex_;
     std::queue<common::protocol::AnyPacket> incoming_packets_;
+    bool writing_ = false;  // io_context thread only
     std::deque<std::vector<std::uint8_t>> write_queue_;
+    // --- order matters: destroyed first (reverse order)
+    net::io_context ioc_;
+    tcp::socket socket_;
+    net::executor_work_guard<net::io_context::executor_type> work_guard_;
+    std::jthread net_thread_;
+    // ---
     /// @}
 };
 
