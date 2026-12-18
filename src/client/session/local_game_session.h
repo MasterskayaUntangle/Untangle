@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "common/game/level_generator.h"
 #include "common/game/untangle_engine.h"  // UntangleEngine
 #include "game_session.h"                 // GameViewState
 
