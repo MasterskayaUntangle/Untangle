@@ -1,10 +1,9 @@
 #pragma once
-#include <algorithm>  // std::clamp
-#include <cstddef>    // std::size_t
-#include <cstdint>    // uint32_t
+#include <cstddef>  // std::size_t
+#include <cstdint>  // uint32_t
 
+#include "../math/point2d.h"
 #include "graph.h"
-#include "point2d.h"
 
 namespace common::game {
 
@@ -100,18 +99,21 @@ public:
      */
     void tick(double dt);
 
-    [[nodiscard]] const Graph& getGraph() const {
+    noexcept [[nodiscard]] const Graph& getGraph() const {
         return graph_;
     }
 
+    noexcept
     [[nodiscard]] double getElapsedSeconds() const {
         return elapsed_seconds_;
     }
 
+    noexcept
     [[nodiscard]] std::size_t getIntersectionsCount() const {
         return intersections_count_;
     }
 
+    noexcept
     [[nodiscard]] bool isSolved() const {
         return is_solved_;
     }

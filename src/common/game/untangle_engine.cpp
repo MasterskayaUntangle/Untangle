@@ -1,13 +1,23 @@
 #include "untangle_engine.h"
 
+#include <algorithm>
+
 namespace common::game {
+
 UntangleEngine::UntangleEngine(const Graph& initial_graph, uint32_t width, uint32_t height) :
-    graph_() : graph_() : graph_(initial_graph), field_width_(width), field_height_(height) {
+    graph_(initial_graph), field_width_(width), field_height_(height) {
     intersections_count_ = graph_.recalculateAllIntersections();
     is_solved_ = graph_.isSolved();
 }
 
-[[nodiscard]] bool UntangleEngine::trySelectNode(uint32_t player_id, uint32_t node_id) {
+common::math::Point2D UntangleEngine::clampToField(common::math::Point2D pos, uint32_t margin) {
+    common::math::Point2D point;
+    point.x = std::clamp(pos.x, margin, field_width_ - margin);
+    point.y = std::clamp(pos.y, margin, field_height_ - margin);
+    return point;
+}
+
+bool UntangleEngine::trySelectNode(uint32_t player_id, uint32_t node_id) {
     Node* node = graph_.getNode(node_id);
     if (node == nullptr) {
         return false;
@@ -19,7 +29,7 @@ UntangleEngine::UntangleEngine(const Graph& initial_graph, uint32_t width, uint3
     return true;
 }
 
-[[nodiscard]] bool UntangleEngine::moveNode(uint32_t player_id, uint32_t node_id, common::math::Point2D new_pos) {
+bool UntangleEngine::moveNode(uint32_t player_id, uint32_t node_id, common::math::Point2D new_pos) {
     Node* node = graph_.getNode(node_id);
     if (node == nullptr) {
         return false;
@@ -53,7 +63,7 @@ void UntangleEngine::releaseAllByPlayer(uint32_t player_id) {
 }
 
 void UntangleEngine::tick(double dt) {
-    if (!is_solved_) {
+    if (!is_solved_ && dt > 0.0) {
         elapsed_seconds_ += dt;
     }
 }
