@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <vector>
 
-#include "packet_types.h"
+#include "common/protocol/packet_types.h"
 
 namespace common::protocol {
 
