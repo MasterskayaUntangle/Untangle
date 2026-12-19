@@ -8,6 +8,7 @@ add_executable(untangle_tests
     ../src/client/ui/sfml_renderer.cpp
 
     ../src/common/math/geometry.cpp
+    ../src/common/game/graph.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
