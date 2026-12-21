@@ -1,12 +1,12 @@
 #pragma once
-#include <string>
 #include <cstdint>
 #include <filesystem>
+#include <string>
 #include <utility>
 
-namespace client::config{
+namespace client::config {
 
-struct ClientConfig{
+struct ClientConfig {
     std::uint32_t max_unlocked_level = 0;
     std::uint32_t window_width = 1280;
     std::uint32_t window_height = 720;
@@ -16,10 +16,9 @@ struct ClientConfig{
     std::uint16_t server_port = 8080;
 };
 
-class ClientConfigStorage{
+class ClientConfigStorage {
 public:
-    explicit ClientConfigStorage(std::filesystem::path file_path) noexcept
-        : file_path_(std::move(file_path)) {}  
+    explicit ClientConfigStorage(std::filesystem::path file_path) noexcept : file_path_(std::move(file_path)) {}
 
     /**
      * @brief Загружает настройки клиента из JSON-файла.
@@ -39,4 +38,4 @@ private:
     std::filesystem::path file_path_;
 };
 
-}// client::config
+}  // namespace client::config

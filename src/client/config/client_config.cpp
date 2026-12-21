@@ -1,10 +1,11 @@
 #include "client_config.h"
-#include "common/logging/logger.h"
 
-#include <nlohmann/json.hpp>
 #include <fstream>
-#include <system_error>
+#include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <system_error>
+
+#include "common/logging/logger.h"
 
 namespace fs = std::filesystem;
 
@@ -12,14 +13,12 @@ namespace client::config {
 
 // save() - Сохраняет настройки в файл конфигурации. Возвращает true, если сохранение прошло успешно, иначе false.
 bool ClientConfigStorage::save(const ClientConfig& config) {
-
     if (file_path_.has_parent_path()) {
         std::error_code ec;
         fs::create_directories(file_path_.parent_path(), ec);
 
         if (ec) {
-        
-        LOG_ERROR("Failed to create config directorty: {}", ec.message());
+            LOG_ERROR("Failed to create config directorty: {}", ec.message());
             return false;
         }
     }
@@ -107,7 +106,7 @@ ClientConfig ClientConfigStorage::load() {
         return config;
     }
 
-       try {
+    try {
         nlohmann::json j;
 
         file_ >> j;
@@ -125,10 +124,10 @@ ClientConfig ClientConfigStorage::load() {
         config.server_port = j.value("server_port", config.server_port);
     }
 
-        catch (const std::exception& error) {
-            LOG_WARN("Failed to parse config file: {}. Using default configuration. Error: {}",
-                file_path_.string(),
-                error.what());
+    catch (const std::exception& error) {
+        LOG_WARN("Failed to parse config file: {}. Using default configuration. Error: {}",
+                 file_path_.string(),
+                 error.what());
 
         file_.close();
 
@@ -136,8 +135,8 @@ ClientConfig ClientConfigStorage::load() {
 
         if (!save(config)) {
             LOG_ERROR("Failed to save default configuration: {}", file_path_.string());
-        }   
         }
+    }
 
     return config;
 }

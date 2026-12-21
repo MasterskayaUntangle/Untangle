@@ -1,50 +1,61 @@
-#include "client/config/client_config.h"
-#include <gtest/gtest.h>
-
-#include <filesystem>
 #include <chrono>
-#include <string>
+#include <filesystem>
 #include <fstream>
+#include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
+#include <string>
+#include <system_error>
 
-TEST(ClientConfigTests, CreatesDefaultConfigWhenFileIsMissing) {
-    const auto temp_dir = std::filesystem::temp_directory_path();
-    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto test_dir = temp_dir / ("untangle_config_sets_" + std::to_string(stamp));
+#include "client/config/client_config.h"
 
-    std::filesystem::create_directory(test_dir);
+class ClientConfigTest : public ::testing::Test {
+protected:
+    void SetUp() override {
+        const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
 
-    const auto config_path = test_dir / "client_config.json";
+        const auto dir = std::filesystem::temp_directory_path() / ("untangle_config_test_" + std::to_string(stamp));
 
-    client::config::ClientConfigStorage storage(config_path);
+        ASSERT_TRUE(std::filesystem::create_directory(dir));
 
-    EXPECT_FALSE(std::filesystem::exists(config_path));
+        test_dir_ = dir;
+        config_path_ = test_dir_ / "client_config.json";
+    }
+
+    void TearDown() override {
+        if (!test_dir_.empty()) {
+            std::error_code ec;
+            std::filesystem::remove_all(test_dir_, ec);
+        }
+    }
+
+    void expectDefaultConfig(const client::config::ClientConfig& config) {
+        EXPECT_EQ(config.max_unlocked_level, 0u);
+        EXPECT_EQ(config.window_width, 1280u);
+        EXPECT_EQ(config.window_height, 720u);
+        EXPECT_EQ(config.last_nickname, "Player");
+        EXPECT_EQ(config.server_host, "127.0.0.1");
+        EXPECT_EQ(config.locale, "ru");
+        EXPECT_EQ(config.server_port, 8080u);
+    }
+
+    std::filesystem::path test_dir_;
+    std::filesystem::path config_path_;
+};
+
+TEST_F(ClientConfigTest, CreatesDefaultConfigWhenFileIsMissing) {
+    client::config::ClientConfigStorage storage(config_path_);
+
+    EXPECT_FALSE(std::filesystem::exists(config_path_));
 
     auto config = storage.load();
 
-    EXPECT_TRUE(std::filesystem::exists(config_path));
+    EXPECT_TRUE(std::filesystem::exists(config_path_));
 
-    EXPECT_EQ(config.max_unlocked_level, 0u);
-    EXPECT_EQ(config.window_width, 1280u);
-    EXPECT_EQ(config.window_height, 720u);
-    EXPECT_EQ(config.last_nickname, "Player");
-    EXPECT_EQ(config.server_host, "127.0.0.1");
-    EXPECT_EQ(config.locale, "ru");
-    EXPECT_EQ(config.server_port, 8080u);
-
-    std::filesystem::remove_all(test_dir);
+    expectDefaultConfig(config);
 }
 
-TEST(ClientConfigTests, SaveAndLoadChangedConfig) {
-    const auto temp_dir = std::filesystem::temp_directory_path();
-    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto test_dir = temp_dir / ("untangle_config_sets_" + std::to_string(stamp));
-
-    std::filesystem::create_directory(test_dir);
-
-    const auto config_path = test_dir / "client_config.json";
-
-    client::config::ClientConfigStorage storage(config_path);
+TEST_F(ClientConfigTest, SaveAndLoadChangedConfig) {
+    client::config::ClientConfigStorage storage(config_path_);
 
     auto config = storage.load();
 
@@ -67,36 +78,19 @@ TEST(ClientConfigTests, SaveAndLoadChangedConfig) {
     EXPECT_EQ(loaded_config.server_host, "localhost");
     EXPECT_EQ(loaded_config.locale, "en");
     EXPECT_EQ(loaded_config.server_port, 9000u);
-
-    std::filesystem::remove_all(test_dir);
 }
 
-TEST(ClientConfigTests, RestoresDefaultsWhenJsonIsCorrupted) {
-    const auto temp_dir = std::filesystem::temp_directory_path();
-    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto test_dir = temp_dir / ("untangle_config_sets_" + std::to_string(stamp));
+TEST_F(ClientConfigTest, RestoresDefaultsWhenJsonIsCorrupted) {
+    client::config::ClientConfigStorage storage(config_path_);
 
-    std::filesystem::create_directory(test_dir);
-
-    const auto config_path = test_dir / "client_config.json";
-
-    client::config::ClientConfigStorage storage(config_path);
-
-    std::ofstream file(config_path);
+    std::ofstream file(config_path_);
     file << "{ invalid json }";
     file.close();
     const auto config = storage.load();
-    EXPECT_EQ(config.max_unlocked_level, 0u);
-    EXPECT_EQ(config.window_width, 1280u);
-    EXPECT_EQ(config.window_height, 720u);
-    EXPECT_EQ(config.last_nickname, "Player");
-    EXPECT_EQ(config.server_host, "127.0.0.1");
-    EXPECT_EQ(config.locale, "ru");
-    EXPECT_EQ(config.server_port, 8080u);
-
+    expectDefaultConfig(config);
 
     {
-        std::ifstream restored_file(config_path);
+        std::ifstream restored_file(config_path_);
         nlohmann::json restored_json;
         ASSERT_NO_THROW(restored_file >> restored_json);
         EXPECT_EQ(restored_json.at("max_unlocked_level"), 0u);
@@ -107,6 +101,4 @@ TEST(ClientConfigTests, RestoresDefaultsWhenJsonIsCorrupted) {
         EXPECT_EQ(restored_json.at("locale"), "ru");
         EXPECT_EQ(restored_json.at("server_port"), 8080u);
     }
-
-        std::filesystem::remove_all(test_dir);
 }
