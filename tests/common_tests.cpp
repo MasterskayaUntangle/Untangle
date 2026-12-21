@@ -1,4 +1,3 @@
-#include <gtest/gtest.h>
 
 #include "common/math/vec2.h"
 #include"common/math/geometry.h"
