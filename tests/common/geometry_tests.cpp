@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <limits>
 
 #include "common/math/geometry.h"
 
@@ -73,6 +74,14 @@ TEST(GeometrySuite, IsPointStrictlyLeftOnCircleBoundary) {
     std::uint32_t radius = 50000;
     bool result = Geometry::isPointInCircle(point, center, radius);
     EXPECT_TRUE(result);
+}
+
+TEST(GeometrySuite, IsMaxCoordinatesOutsideCircleWithoutOverflow) {
+    const auto maxCoordinate = std::numeric_limits<std::uint32_t>::max();
+    Point2D point{maxCoordinate, maxCoordinate};
+    Point2D center{0, 0};
+    bool result = Geometry::isPointInCircle(point, center, maxCoordinate);
+    EXPECT_FALSE(result);
 }
 
 TEST(GeometrySuite, IsPointInsideCircleWithNegativeDifferences) {
