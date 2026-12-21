@@ -6,7 +6,8 @@ game/graph.h
 game/level_generator.h
 game/node.h 
 game/untangle_engine.h 
-logging/logger.h 
+logging/logger.h
+logging/logger.cpp  
 math/geometry.h 
 math/point2d.h 
 math/vec2.h 
