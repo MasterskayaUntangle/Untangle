@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <boost/asio.hpp>
 #include <cstdint>
@@ -12,6 +13,8 @@
 #include <utility>
 #include <vector>
 
+#include "common/protocol/frame_codec.h"
+#include "common/protocol/serializer.h"
 #include "network_client.h"
 
 namespace client::network {
@@ -27,6 +30,9 @@ public:
     void disconnect() override;
     bool isConnected() const override;
     void sendPacket(const AnyPacket& packet) override;
+
+    /// @brief Отправляет пакеты к основному потоку приложений
+    /// @return Возвращает вектор пакетов
     std::vector<AnyPacket> pollPackets() override;
 
 private:
@@ -40,6 +46,7 @@ private:
     std::mutex incoming_mutex_;
     std::queue<AnyPacket> incoming_packets_;             // Хранение полученных пакетов
     std::deque<std::vector<std::uint8_t>> write_queue_;  // Хранение байтов для отправки
+    std::array<std::uint8_t, 4096> read_buffer_{};
 
     void doRead();
     void doWrite();
