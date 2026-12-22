@@ -13,6 +13,7 @@ so that no two threads intersect.
 > The commands are run in PowerShell from the project root.
 
 ### Debug
+
 ```powershell
 conan install . --output-folder=build/debug --build=missing -s build_type=Debug
 cmake -S . -B build/debug -DCMAKE_TOOLCHAIN_FILE='build/debug/conan_toolchain.cmake'
@@ -21,6 +22,7 @@ ctest --test-dir build/debug -C Debug --output-on-failure
 ```
 
 ### Release
+
 ```powershell
 conan install . --output-folder=build/release --build=missing -s build_type=Release
 cmake -S . -B build/release -DCMAKE_TOOLCHAIN_FILE='build/release/conan_toolchain.cmake'
@@ -29,6 +31,7 @@ ctest --test-dir build/release -C Release --output-on-failure
 ```
 
 ### Deleting the build
+
 ```powershell
 Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue
 Remove-Item -Force CMakeUserPresets.json -ErrorAction SilentlyContinue
@@ -36,10 +39,12 @@ Remove-Item -Force CMakeUserPresets.json -ErrorAction SilentlyContinue
 
 
 ## Build for Linux
+
 > The commands are run in bash from the project root.
 > conan profile detect --force — on the first Conan run.
 
 ### Debug
+
 ```bash
 conan install . --output-folder=build/debug --build=missing -s build_type=Debug
 cmake -S . -B build/debug \
@@ -50,6 +55,7 @@ ctest --test-dir build/debug --output-on-failure
 ```
 
 ### Release
+
 ```bash
 conan install . --output-folder=build/release --build=missing -s build_type=Release
 cmake -S . -B build/release \
@@ -59,6 +65,7 @@ cmake --build build/release
 ctest --test-dir build/release --output-on-failure
 ```
 ### Deleting the build
+
 ```bash
 rm -rf build
 rm -f CMakeUserPresets.json
