@@ -11,6 +11,7 @@ CMakeToolchain
 CMakeDeps
 
 [options]
+boost/*:asio_no_deprecated=True
 sfml/*:window=True
 sfml/*:graphics=True
 boost/*:without_cobalt=True
