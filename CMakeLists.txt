@@ -46,24 +46,24 @@ add_subdirectory(src/server)
 enable_testing()
 add_subdirectory(tests)
 
-# Generate project-wide ctags (optional)                                        
-find_program(CTAGS ctags)                                                       
-if(CTAGS)                                                                       
-set(CTAGS_ARGS                                                              
-    -R                                                                      
-    --c++-kinds=+p                  # add function prototypes               
-    --fields=+iaS                   # add inheritance, access, signature    
-    --extras=+q                     # add fully qualified names             
-    --exclude=${CMAKE_BINARY_DIR}   # skip build dir                        
-    --exclude=static                # skip third-party code                 
-    )                                                                           
-    # Manual: cmake --build build --parallel --target tags (or make tags).      
+# Generate project-wide ctags (optional)
+find_program(CTAGS ctags)
+if(CTAGS)
+set(CTAGS_ARGS
+    -R
+    --c++-kinds=+p                  # add function prototypes
+    --fields=+iaS                   # add inheritance, access, signature
+    --extras=+q                     # add fully qualified names
+    --exclude=${CMAKE_BINARY_DIR}   # skip build dir
+    --exclude=static                # skip third-party code
+    )
+    # Manual: cmake --build build --parallel --target tags (or make tags).
     # To regenerate tags on every build, add ALL: add_custom_target(tags ALL ...)
-    add_custom_target(tags                                                      
-        COMMAND ${CTAGS} ${CTAGS_ARGS} ${PROJECT_SOURCE_DIR}                    
+    add_custom_target(tags
+        COMMAND ${CTAGS} ${CTAGS_ARGS} ${PROJECT_SOURCE_DIR}
         # ctags writes `tags` to cwd and resolves relative --exclude paths from it
-        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}                                 
-        COMMENT "Generating ctags for the whole project"                        
-        VERBATIM                                                                
-    )                                                                           
-endif()  
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        COMMENT "Generating ctags for the whole project"
+        VERBATIM
+    )
+endif()

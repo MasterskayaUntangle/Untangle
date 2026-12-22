@@ -72,4 +72,3 @@ rm -f CMakeUserPresets.json
 ```
 
 This builds the client and server executables and the vendored spdlog library.
-
