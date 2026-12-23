@@ -68,7 +68,7 @@ TEST(GeometrySuite, IsPointAndCenterOfTheCircleDiagonallyOpposite) {
     EXPECT_FALSE(result);
 }
 
-TEST(GeometrySuite, IsPointStrictlyLeftOnCircleBoundary) {
+TEST(GeometrySuite, LargeCoordinatesOnBoundaryReturnsTrue) {
     Point2D point{100000, 50000};
     Point2D center{50000, 50000};
     std::uint32_t radius = 50000;
