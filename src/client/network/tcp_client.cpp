@@ -26,9 +26,8 @@ TcpClient::TcpClient(std::shared_ptr<common::protocol::IPacketSerializer> serial
     }) {}
 
 TcpClient::~TcpClient() {
-    work_guard_.reset();
     disconnect();
-    ioc_.stop();
+    work_guard_.reset();
 }
 
 // Public API
@@ -41,19 +40,10 @@ void TcpClient::connect(const std::string& host, const std::uint16_t port) {
 }
 
 void TcpClient::disconnect() {
-    sys::error_code ec;
-
-    if (socket_.is_open()) {
-        socket_.shutdown(tcp::socket::shutdown_both, ec);
-        if (ec) {
-            LOG_WARN("shutdown failed: {}", ec.message());
-        }
-        socket_.close(ec);  // sends FIN
-        if (ec) {
-            LOG_WARN("close failed: {}", ec.message());
-        }
-    }
-    is_connected_ = false;
+    is_connected_ = false;  // blocks new sends until doDisconnect() runs on worker
+    net::post(ioc_, [this] {
+        doDisconnect();
+    });
 }
 
 bool TcpClient::isConnected() const {
@@ -61,11 +51,11 @@ bool TcpClient::isConnected() const {
 }
 
 void TcpClient::sendPacket(const common::protocol::AnyPacket& packet) {
-    if (!isConnected()) {
-        LOG_WARN("sendPacket: not connected");
-        return;
-    }
     net::post(ioc_, [this, packet]() {
+        if (!isConnected()) {
+            LOG_WARN("sendPacket: not connected");
+            return;
+        }
         auto payload = serializer_->serialize(packet);
         auto frame = codec_.encode(common::protocol::getPacketType(packet), payload);
         write_queue_.push_back(std::move(frame));
@@ -179,6 +169,21 @@ void TcpClient::doWrite() {
         onWrite(ec, nbytes);
     };
     net::async_write(socket_, net::buffer(write_queue_.front()), std::move(handler));
+}
+
+void TcpClient::doDisconnect() {
+    sys::error_code ec;
+
+    if (socket_.is_open()) {
+        socket_.shutdown(tcp::socket::shutdown_both, ec);
+        if (ec) {
+            LOG_WARN("shutdown failed: {}", ec.message());
+        }
+        socket_.close(ec);  // sends FIN
+        if (ec) {
+            LOG_WARN("close failed: {}", ec.message());
+        }
+    }
 }
 
 void TcpClient::resetState() {

@@ -51,6 +51,7 @@ private:
     /// @{
     void doRead();
     void doWrite();
+    void doDisconnect();
     void resetState();
     /// @}
 
@@ -77,7 +78,7 @@ private:
     net::io_context ioc_;
     tcp::socket socket_;
     net::executor_work_guard<net::io_context::executor_type> work_guard_;
-    std::jthread net_thread_;
+    std::jthread net_thread_;  // ~jthread() implicitly joins net_thread_
     // ---
     /// @}
 };
