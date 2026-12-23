@@ -1,0 +1,72 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: build-and-test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            conan_args: ""
+          - os: ubuntu-latest
+            conan_args: >-
+              -s compiler.libcxx=libstdc++11
+              -c tools.system.package_manager:mode=install
+              -c tools.system.package_manager:sudo=True
+          - os: macos-latest
+            conan_args: ""
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install Conan
+        run: |
+          pip install "conan>=2,<3"
+          conan profile detect --force
+
+      - name: Update package index
+        if: runner.os == 'Linux'
+        run: sudo apt-get update
+
+      - name: Conan install dependencies
+        run: >
+          conan install .
+          --output-folder=build/debug
+          --build=missing
+          -s build_type=Debug
+          -s compiler.cppstd=20
+          ${{ matrix.conan_args }}
+
+      - name: Configure CMake
+        run: >
+          cmake -S . -B build/debug
+          -DCMAKE_TOOLCHAIN_FILE="build/debug/conan_toolchain.cmake"
+          -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build
+        run: cmake --build build/debug --config Debug --parallel 2
+
+      - name: Run tests
+        run: ctest --test-dir build/debug -C Debug --output-on-failure --no-tests=error
