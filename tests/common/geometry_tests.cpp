@@ -100,7 +100,7 @@ TEST(GeometrySuite, IsPointOnCircleBoundaryWithDiagonalOffset) {
     EXPECT_TRUE(result);
 }
 
-TEST(Geometryite, IsPointOutsideCircleWithDiagonalOffset) {
+TEST(GeometrySuite, IsPointOutsideCircleWithDiagonalOffset) {
     Point2D point{103, 104};
     Point2D center{100, 100};
     std::uint32_t radius = 4;
