@@ -45,6 +45,7 @@ private:
     bool show_connect_popup_{false};
     sf::RenderWindow& window_;
     std::optional<std::string> error_message_;
+    std::optional<std::uint32_t> selected_room_id_;  //< выбранная комната
 };
 
 }  // namespace client::app_ui
