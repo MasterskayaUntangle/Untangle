@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.30)
 
 project(untangle CXX)
 set(CMAKE_CXX_STANDARD 20)
@@ -38,9 +39,7 @@ else()
 endif()
 
 # Subprojects
-add_subdirectory(src/common)
-add_subdirectory(src/client)
-add_subdirectory(src/server)
+add_subdirectory(src)
 
 # Tests
 enable_testing()
