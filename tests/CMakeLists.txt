@@ -3,7 +3,11 @@ add_executable(untangle_tests
     client_tests.cpp
     server_tests.cpp
     common/test_logger.cpp
+<<<<<<< HEAD
     common/geometry_tests.cpp
+=======
+    client/sfml_renderer_tests.cpp
+>>>>>>> bb5fabf (feat/w2-15-sfml-renderer , CMakeLists)
 )
 
 target_link_libraries(untangle_tests PRIVATE
@@ -11,6 +15,10 @@ target_link_libraries(untangle_tests PRIVATE
     common_lib
     GTest::gtest_main
     Threads::Threads
+    SFML::Graphics
+    SFML::Window
+    SFML::System
+    
 )
 
 include(GoogleTest)
