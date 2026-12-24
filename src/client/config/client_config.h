@@ -23,7 +23,7 @@ public:
     ClientConfig load(){
         return ClientConfig();
     }
-    bool save(const ClientConfig& /*config*/){}
+    bool save(const ClientConfig& /*config*/){ return 0; }
 private:
     fs::path file_path_;
 };

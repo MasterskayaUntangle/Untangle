@@ -17,19 +17,24 @@
 
 namespace client::app_ui {
 
-enum class ScreenState { MainMenu = 0, LevelSelect, Lobby, InGame };
+enum class ScreenState {
+    MainMenu = 0,
+    LevelSelect,
+    Lobby,
+    InGame
+};
 
 class AppController {
 public:
-    void run();
+    static void run();
 
 private:
-    void handleUiAction(const UiAction& /*action*/) {}
-    void processNetworkPackets() {}
+    void handleUiAction(const UiAction& /*action*/);
+    void processNetworkPackets();
 
 private:
     sf::RenderWindow window_;
-    ScreenState current_screen_;
+    // ScreenState current_screen_;
     client::config::ClientConfigStorage config_storage_;
     client::config::ClientConfig config_;
     std::optional<std::uint32_t> session_id_;
