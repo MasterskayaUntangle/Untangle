@@ -4,9 +4,7 @@
 #include <string>
 
 namespace client::app_ui {
-struct NoAction{
-
-};
+struct NoAction{};
 struct StartLocalAction{
     std::uint32_t level_index{0};
 };

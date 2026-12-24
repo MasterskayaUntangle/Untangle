@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics/RenderWindow.hpp>
+
 #include <string>
 #include <span>
 #include <optional>
@@ -21,18 +22,13 @@ struct GameViewState;
 namespace client::app_ui{
 class UiManager{
 public:
-    explicit UiManager(sf::RenderWindow& window) : window_(window){}
-    void init(){
-    }
-    void shutdown(){
-    }
-    void processEvent(const sf::Event& /*event*/){
-    }
-    void showError(std::string /*message*/){
-    }
-    UiAction renderMainMenu(config::ClientConfig& /*config*/){
-        return {};
-    }
+    explicit UiManager(sf::RenderWindow& window);
+    void init();
+    void shutdown();
+    void processEvent(const sf::Event& event);
+    void showError(std::string message);
+    UiAction renderMainMenu(config::ClientConfig& config);
+
     UiAction renderLevelSelect(std::uint32_t /*max_level*/){
          return {};
     }
@@ -40,9 +36,12 @@ public:
          return {};
     }
     UiAction renderGameHud(const session::GameViewState& /*state*/,
-                           session::RemoteGameSession* remote = nullptr){
+                           session::RemoteGameSession* /*remote = nullptr*/){
          return {};
     }
+private:
+    void renderErrorPopup();
+
 private:
     bool show_connect_popup_{false};
     sf::RenderWindow& window_;
