@@ -19,23 +19,6 @@ namespace common::game {
  * @invariant Время партии не увеличивается, пока головоломка решена.
  */
 class UntangleEngine {
-private:
-    Graph graph_;
-    uint32_t field_width_ = 10000;
-    uint32_t field_height_ = 10000;
-    double elapsed_seconds_ = 0.0;
-    std::size_t intersections_count_ = 0;
-    bool is_solved_ = false;
-
-    /**
-     * @brief Ограничивает координаты вершины границами игрового поля.
-     * @param pos Исходные координаты вершины.
-     * @param margin Отступ от границ поля, равный радиусу вершины.
-     * @return Скорректированные координаты вершины.
-     * @pre Отступ не превышает половины ширины и высоты поля.
-     */
-    common::math::Point2D clampToField(common::math::Point2D pos, uint32_t margin);
-
 public:
     /**
      * @brief Создаёт игровой движок с заданным графом и размерами поля.
@@ -93,30 +76,49 @@ public:
     /**
      * @brief Обновляет время игровой партии.
      * @param dt Время в секундах, прошедшее с предыдущего обновления.
-     * @pre dt является конечным неотрицательным числом.
+     * @note Неконечные и неположительные значения dt игнорируются.
      * @note Время увеличивается только до тех пор, пока
      * головоломка находится в нерешённом состоянии.
      */
-    void tick(double dt);
+    void tick(double dt) noexcept;
 
-    noexcept [[nodiscard]] const Graph& getGraph() const {
+    /** @brief Возвращает текущее состояние графа для чтения. */
+    [[nodiscard]] const Graph& getGraph() const noexcept {
         return graph_;
     }
 
-    noexcept
-    [[nodiscard]] double getElapsedSeconds() const {
+    /** @brief Возвращает прошедшее время партии в секундах. */
+    [[nodiscard]] double getElapsedSeconds() const noexcept {
         return elapsed_seconds_;
     }
 
-    noexcept
-    [[nodiscard]] std::size_t getIntersectionsCount() const {
+    /** @brief Возвращает количество пересечений рёбер. */
+    [[nodiscard]] std::size_t getIntersectionsCount() const noexcept {
         return intersections_count_;
     }
 
-    noexcept
-    [[nodiscard]] bool isSolved() const {
+    /** @brief Возвращает true, если головоломка решена. */
+    [[nodiscard]] bool isSolved() const noexcept {
         return is_solved_;
     }
+
+private:
+    Graph graph_;
+    uint32_t field_width_ = 10000;
+    uint32_t field_height_ = 10000;
+    double elapsed_seconds_ = 0.0;
+    std::size_t intersections_count_ = 0;
+    bool is_solved_ = false;
+
+    /**
+     * @brief Ограничивает координаты вершины границами игрового поля.
+     * @param pos Исходные координаты вершины.
+     * @param margin Отступ от границ поля, равный радиусу вершины.
+     * @return Скорректированные координаты вершины.
+     * @note Если вершина не помещается по одной из осей, её центр
+     * располагается посередине этой оси.
+     */
+    common::math::Point2D clampToField(common::math::Point2D pos, uint32_t margin) const noexcept;
 };
 
 }  // namespace common::game

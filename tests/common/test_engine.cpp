@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <cstdint>
+#include <limits>
+
 #include "common/game/untangle_engine.h"
 
 namespace {
@@ -131,6 +134,44 @@ TEST_F(EngineTest, TimerStopsAfterSolving) {
     engine.tick(10.0);
 
     EXPECT_DOUBLE_EQ(engine.getElapsedSeconds(), 4.0);
+}
+
+TEST_F(EngineTest, ClampNodeWhenRadiusExceedsHalfField) {
+    Graph graph;
+    graph.addNode({1, {50, 50}, 80});
+    UntangleEngine small_engine{graph, 100, 300};
+
+    ASSERT_TRUE(small_engine.trySelectNode(1, 1));
+    ASSERT_TRUE(small_engine.moveNode(1, 1, {0, 1000}));
+
+    const auto& nodes = small_engine.getGraph().getNodes();
+    ASSERT_EQ(nodes.size(), 1u);
+    EXPECT_EQ(nodes.front().position, (Point2D{50, 220}));
+}
+
+TEST_F(EngineTest, ClampNodeWhenRadiusExceedsField) {
+    Graph graph;
+    graph.addNode({1, {0, 0}, std::numeric_limits<std::uint32_t>::max()});
+    UntangleEngine small_engine{graph, 101, 0};
+
+    ASSERT_TRUE(small_engine.trySelectNode(1, 1));
+    ASSERT_TRUE(small_engine.moveNode(1, 1, {1000, 1000}));
+
+    const auto& nodes = small_engine.getGraph().getNodes();
+    ASSERT_EQ(nodes.size(), 1u);
+    EXPECT_EQ(nodes.front().position, (Point2D{50, 0}));
+}
+
+TEST_F(EngineTest, TimerIgnoresInvalidDelta) {
+    ASSERT_FALSE(engine.isSolved());
+
+    engine.tick(1.0);
+    engine.tick(0.0);
+    engine.tick(-1.0);
+    engine.tick(std::numeric_limits<double>::infinity());
+    engine.tick(std::numeric_limits<double>::quiet_NaN());
+
+    EXPECT_DOUBLE_EQ(engine.getElapsedSeconds(), 1.0);
 }
 
 }  // namespace

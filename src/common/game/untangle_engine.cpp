@@ -1,6 +1,7 @@
 #include "untangle_engine.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace common::game {
 
@@ -10,11 +11,15 @@ UntangleEngine::UntangleEngine(const Graph& initial_graph, uint32_t width, uint3
     is_solved_ = graph_.isSolved();
 }
 
-common::math::Point2D UntangleEngine::clampToField(common::math::Point2D pos, uint32_t margin) {
-    common::math::Point2D point;
-    point.x = std::clamp(pos.x, margin, field_width_ - margin);
-    point.y = std::clamp(pos.y, margin, field_height_ - margin);
-    return point;
+common::math::Point2D UntangleEngine::clampToField(common::math::Point2D pos, uint32_t margin) const noexcept {
+    const auto clampAxis = [margin](uint32_t coordinate, uint32_t extent) noexcept {
+        if (margin > extent / 2) {
+            return extent / 2;
+        }
+        return std::clamp(coordinate, margin, extent - margin);
+    };
+
+    return {clampAxis(pos.x, field_width_), clampAxis(pos.y, field_height_)};
 }
 
 bool UntangleEngine::trySelectNode(uint32_t player_id, uint32_t node_id) {
@@ -62,8 +67,8 @@ void UntangleEngine::releaseAllByPlayer(uint32_t player_id) {
     }
 }
 
-void UntangleEngine::tick(double dt) {
-    if (!is_solved_ && dt > 0.0) {
+void UntangleEngine::tick(double dt) noexcept {
+    if (!is_solved_ && dt > 0.0 && std::isfinite(dt)) {
         elapsed_seconds_ += dt;
     }
 }
