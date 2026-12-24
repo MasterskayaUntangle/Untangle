@@ -3,11 +3,11 @@
 add_library(untangle_client_lib STATIC
     app/app_controller.h
     app/app_controller.cpp
-    config/client_config.h 
-    input/input_controller.h 
-    network/network_client.h 
-    network/tcp_client.h 
-    session/game_session.h 
+    config/client_config.h
+    input/input_controller.h
+    network/network_client.h
+    network/tcp_client.h
+    session/game_session.h
     session/local_game_session.h
     session/remote_game_session.h
     ui/renderer.h 
