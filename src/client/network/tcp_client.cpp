@@ -8,6 +8,7 @@
 #include <cassert>
 #include <cstddef>    // std::size_t
 #include <exception>  // std::exception
+#include <memory>     // std::make_shared
 #include <mutex>      // std::lock_guard
 #include <span>
 #include <string>   // std::to_string
@@ -37,11 +38,11 @@ TcpClient::~TcpClient() {
 
 // Public API
 void TcpClient::connect(const std::string& host, const std::uint16_t port) {
-    tcp::resolver r{ioc_};
-    auto handler = [this](const sys::error_code& ec, tcp::resolver::results_type results) {
+    auto r = std::make_shared<tcp::resolver>(ioc_);
+    auto handler = [this, r](const sys::error_code& ec, tcp::resolver::results_type results) {
         onResolve(ec, std::move(results));
     };
-    r.async_resolve(host, std::to_string(port), std::move(handler));
+    r->async_resolve(host, std::to_string(port), std::move(handler));
 }
 
 void TcpClient::disconnect() {
