@@ -8,7 +8,7 @@ so that no two threads intersect.
 
 ## Overview
 
-[Client architecture](docs/architecture/client_diagram.md)
+[Client architecture](docs/src/client_architecture.md)
 
 ## Build
 
