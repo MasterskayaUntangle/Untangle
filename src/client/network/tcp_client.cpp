@@ -6,8 +6,9 @@
 #include <boost/asio/write.hpp>                // net::async_write
 #include <boost/system/detail/error_code.hpp>  // sys::error_code
 #include <cassert>
-#include <cstddef>  // std::size_t
-#include <mutex>    // std::lock_guard
+#include <cstddef>    // std::size_t
+#include <exception>  // std::exception
+#include <mutex>      // std::lock_guard
 #include <span>
 #include <string>   // std::to_string
 #include <utility>  // std::move
@@ -22,7 +23,11 @@ namespace client::network {
 TcpClient::TcpClient(std::shared_ptr<common::protocol::IPacketSerializer> serializer) :
     serializer_(std::move(serializer)), ioc_(), socket_(ioc_), work_guard_(net::make_work_guard(ioc_)),
     net_thread_([this] {
-        this->ioc_.run();
+        try {
+            ioc_.run();
+        } catch (const std::exception& e) {
+            LOG_ERROR("ioc_.run: {}", e.what());
+        }
     }) {}
 
 TcpClient::~TcpClient() {
