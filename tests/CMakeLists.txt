@@ -3,11 +3,10 @@ add_executable(untangle_tests
     client_tests.cpp
     server_tests.cpp
     common/test_logger.cpp
-<<<<<<< HEAD
     common/geometry_tests.cpp
-=======
     client/sfml_renderer_tests.cpp
->>>>>>> bb5fabf (feat/w2-15-sfml-renderer , CMakeLists)
+    ../src/client/ui/sfml_renderer.cpp
+
 )
 
 target_link_libraries(untangle_tests PRIVATE

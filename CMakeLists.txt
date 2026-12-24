@@ -39,7 +39,9 @@ else()
 endif()
 
 # Subprojects
-add_subdirectory(src)
+add_subdirectory(src/common)
+add_subdirectory(src/client)
+add_subdirectory(src/server)
 
 # Tests
 enable_testing()

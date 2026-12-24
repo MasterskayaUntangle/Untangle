@@ -1,47 +1,10 @@
-#include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstdint>
 #include <gtest/gtest.h>
 
-#include "common/math/point2d.h"
+#include "client/ui/sfml_renderer.h"
 
 namespace client::app_ui {
-
-class WorldViewport {
-public:
-    static constexpr double world_size = 10000.0;
-
-    WorldViewport(std::uint32_t width, std::uint32_t height) :
-        scale_(std::min(width, height) / world_size), offset_x_((width - world_size * scale_) / 2.0),
-        offset_y_((height - world_size * scale_) / 2.0) {}
-
-    [[nodiscard]] double scale() const {
-        return scale_;
-    }
-
-    [[nodiscard]] std::array<double, 2> worldToScreen(common::math::Point2D point) const {
-        return {
-            offset_x_ + point.x * scale_,
-            offset_y_ + point.y * scale_,
-        };
-    }
-
-    [[nodiscard]] common::math::Point2D screenToWorld(int sx, int sy) const {
-        const auto x = std::clamp((sx - offset_x_) / scale_, 0.0, world_size);
-        const auto y = std::clamp((sy - offset_y_) / scale_, 0.0, world_size);
-
-        return {
-            static_cast<std::uint32_t>(std::lround(x)),
-            static_cast<std::uint32_t>(std::lround(y)),
-        };
-    }
-
-private:
-    double scale_;
-    double offset_x_;
-    double offset_y_;
-};
 
 // В широком окне игровое поле должно занимать квадрат 900x900
 // и центрироваться, оставляя горизонтальные отступы по 350 пикселей.
@@ -87,5 +50,12 @@ TEST(SFMLRenderer, ConvertsWorldToScreenAndBack) {
 
     EXPECT_LE(std::abs(static_cast<int>(result.x) - static_cast<int>(original.x)), static_cast<int>(tolerance));
     EXPECT_LE(std::abs(static_cast<int>(result.y) - static_cast<int>(original.y)), static_cast<int>(tolerance));
+}
+
+TEST(SFMLRenderer, ClampsLetterboxPixelsToWorldBounds) {
+    const WorldViewport viewport(1600, 900);
+
+    EXPECT_EQ(viewport.screenToWorld(0, 450), (common::math::Point2D{0, 5000}));
+    EXPECT_EQ(viewport.screenToWorld(1599, 450), (common::math::Point2D{10000, 5000}));
 }
 }  // namespace client::app_ui
