@@ -1,15 +1,14 @@
 #pragma once
+#include <cstdint>
+
 #include "point2d.h"
 #include "vec2.h"
-
-#include <cstdint>
 
 namespace common::math {
 /**
  * @brief Класс вычислителной геометрии
  */
-class Geometry{
-
+class Geometry {
 public:
     /**
      * @brief Проверяет, находится ли точка (курсор) внутри окружности (узла)
@@ -19,9 +18,7 @@ public:
      * @param radius Радиус окружности.
      * @return true - точка находится внутри окружности, false - не находится
      */
-    [[nodiscard]] static bool isPointInCircle(Point2D /*point*/, Point2D /*center*/, std::uint32_t /*radius*/){
-        return false;
-    }
+    [[nodiscard]] static bool isPointInCircle(Point2D point, Point2D center, std::uint32_t radius);
     /**
      * @brief Проверяет, пересекаются ли два отрезка на плоскости
      * Определяет наличие хотя бы одной общей точки у отрезков [a1, a2] и [b1, b2],
@@ -32,7 +29,7 @@ public:
      * @param b2 Конечная точка второго отрезка.
      * @return true - отрезки пересекаются, false отрезки не пересекаются
      */
-     [[nodiscard]] static bool segmentsIntersect(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/){
+    [[nodiscard]] static bool segmentsIntersect(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/) {
         return false;
     }
 
@@ -46,22 +43,22 @@ private:
      * @param b2 Конечная точка второго отрезка.
      * @return true прямоугольники пересекаются, false - не пересекаются
      */
-     [[nodiscard]] static bool boundingBoxesOverlap(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/){
+    [[nodiscard]] static bool boundingBoxesOverlap(Point2D /*a1*/, Point2D /*a2*/, Point2D /*b1*/, Point2D /*b2*/) {
         return false;
     }
 
-     /**
-      * @brief Определяет ориентацию упорядоченной тройки точек (p, q, r) на плоскости.
-      * Вычисляет направление поворота при переходе от вектора pq к вектору qr.
-      * @param p Первая (начальная) точка.
-      * @param q Вторая (опорная) точка.
-      * @param r Третья (конечная) точка.
-      * @return 0, если точки коллинеарны (лежат на одной прямой);
-      *         1, если поворот направлен по часовой стрелке;
-      *        -1 (или 2), если поворот направлен против часовой стрелки.
-      */
-     [[nodiscard]] static int orientation(Point2D /*p*/, Point2D /*q*/, Point2D /*r*/){
+    /**
+     * @brief Определяет ориентацию упорядоченной тройки точек (p, q, r) на плоскости.
+     * Вычисляет направление поворота при переходе от вектора pq к вектору qr.
+     * @param p Первая (начальная) точка.
+     * @param q Вторая (опорная) точка.
+     * @param r Третья (конечная) точка.
+     * @return 0, если точки коллинеарны (лежат на одной прямой);
+     *         1, если поворот направлен по часовой стрелке;
+     *        -1 (или 2), если поворот направлен против часовой стрелки.
+     */
+    [[nodiscard]] static int orientation(Point2D /*p*/, Point2D /*q*/, Point2D /*r*/) {
         return 0;
     }
 };
-}// namespace common::math
+}  // namespace common::math
