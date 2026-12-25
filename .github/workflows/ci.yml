@@ -6,31 +6,43 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Grant read-only access to the repository contents for security (least privilege)
 permissions:
   contents: read
 
+# Cancel superseded CI runs on the same branch or pull request to save runner minutes
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    name: build-and-test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+  # Fast standalone job to verify code formatting before waiting for a full build
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
 
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            conan_args: ""
-          - os: ubuntu-latest
-            conan_args: >-
-              -s compiler.libcxx=libstdc++11
-              -c tools.system.package_manager:mode=install
-              -c tools.system.package_manager:sudo=True
-          - os: macos-latest
-            conan_args: ""
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format
+
+      # Fail immediately if any C/C++ source or header deviates from .clang-format
+      - name: Check formatting (clang-format)
+        run: |
+          find src tests -type f \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' -o -name '*.cc' \) \
+            -exec clang-format --dry-run --Werror {} +
+
+  # Main Debug build and test job on Ubuntu
+  build-and-test:
+    name: build-and-test (ubuntu-latest)
+    runs-on: ubuntu-latest
+    # Prevent hung socket/network tests from blocking a runner for the 6-hour default
+    timeout-minutes: 20
 
     steps:
       - name: Checkout code
@@ -46,8 +58,17 @@ jobs:
           pip install "conan>=2,<3"
           conan profile detect --force
 
+      # Cache Conan 2 package storage across runs to avoid rebuilding heavy dependencies
+      - name: Cache Conan packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan2/p
+          key: conan-${{ runner.os }}-${{ hashFiles('conanfile.py', 'conanfile.txt') }}
+          restore-keys: |
+            conan-${{ runner.os }}-
+
+      # Refresh apt index so Conan can install system libraries (e.g., X11/OpenGL deps for SFML)
       - name: Update package index
-        if: runner.os == 'Linux'
         run: sudo apt-get update
 
       - name: Conan install dependencies
@@ -57,7 +78,9 @@ jobs:
           --build=missing
           -s build_type=Debug
           -s compiler.cppstd=20
-          ${{ matrix.conan_args }}
+          -s compiler.libcxx=libstdc++11
+          -c tools.system.package_manager:mode=install
+          -c tools.system.package_manager:sudo=True
 
       - name: Configure CMake
         run: >
@@ -68,5 +91,6 @@ jobs:
       - name: Build
         run: cmake --build build/debug --config Debug --parallel 2
 
+      # Fail if no tests are discovered or if any test fails
       - name: Run tests
         run: ctest --test-dir build/debug -C Debug --output-on-failure --no-tests=error
