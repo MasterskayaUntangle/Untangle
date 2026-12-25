@@ -8,8 +8,9 @@ using std::uint32_t;
 using std::uint64_t;
 
 namespace{
-uint64_t makeIntersectionPair(uint32_t first_edge_index,
-                                   uint32_t second_edge_index){
+uint64_t makeIntersectionPair(size_t first_edge_index,
+                              size_t second_edge_index){
+
     std::uint64_t min_index = std::min(first_edge_index, second_edge_index);
     std::uint64_t max_index = std::max(first_edge_index, second_edge_index);
     return  (min_index << 32) | max_index;
@@ -49,9 +50,9 @@ void Graph::addEdge(Edge edge){
     }
 }
 
-Node *Graph::getNode(uint32_t node_id){
+const Node *Graph::getNode(uint32_t node_id) const{
     if ( id_node_to_index_.contains(node_id) ){
-        const size_t index = id_node_to_index_[node_id];
+        const size_t index = id_node_to_index_.at(node_id);
         return &nodes_[index];
     }
     else{
@@ -71,11 +72,11 @@ bool Graph::moveNode(uint32_t node_id, math::Point2D new_pos){
     }
 }
 
-std::optional<std::uint32_t> Graph::findNodeAt(math::Point2D pos){
-    auto it = std::find_if(nodes_.begin(), nodes_.end(),[pos](const Node& node){
+std::optional<std::uint32_t> Graph::findNodeAt(math::Point2D pos) const{
+    auto it = std::find_if(nodes_.rbegin(), nodes_.rend(),[pos](const Node& node){
         return math::Geometry::isPointInCircle(pos, node.position, node.radius);
     });
-    if (it != nodes_.end() ){
+    if (it != nodes_.rend() ){
         return it->id;
     }
     else{
@@ -145,8 +146,7 @@ bool Graph::edgesIntersection(const Edge &lhs, const Edge &rhs) const{
 void Graph::setIntersection(std::size_t lhs_idx, std::size_t rhs_idx){
     Edge& lhs = edges_[lhs_idx];
     Edge& rhs = edges_[rhs_idx];
-    auto [_, inserted] = intersecting_edge_pairs_.insert(makeIntersectionPair(lhs_idx, rhs_idx));
-    if ( !inserted ){
+    if (!intersecting_edge_pairs_.insert(makeIntersectionPair(lhs_idx, rhs_idx)).second) {
         return;
     }
     lhs.is_intersecting = true;

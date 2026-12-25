@@ -37,12 +37,13 @@ public:
      * @param node_id Unique identifier of the target node
      * @return Pointer to the node if found, or nullptr otherwise
      */
-    Node* getNode(std::uint32_t node_id);
+    [[nodiscard]] const Node* getNode(std::uint32_t node_id) const;
 
     /**
      * @brief Moves a node to a new 2D position and incrementally updates affected intersections
      * @param node_id Unique identifier of the node to move
      * @param new_pos New 2D coordinates for the node
+     * !!! After moving the node, be sure to call the method recalculateForNode !!!
      * @return true if the node exists and was moved, false otherwise
      */
     bool moveNode(std::uint32_t node_id, math::Point2D new_pos);
@@ -52,7 +53,7 @@ public:
      * @param pos pos 2D coordinates to test
      * @return ID of the matching node if found, or std::nullopt otherwise
      */
-    std::optional<std::uint32_t> findNodeAt(math::Point2D pos);
+    std::optional<std::uint32_t> findNodeAt(math::Point2D pos) const;
 
     /**
      * @brief - Fully recalculates all edge intersections in the graph from scratch
@@ -77,14 +78,14 @@ public:
      * @brief Returns a read-only reference to all nodes in the graph.
      * @return Constant reference to the internal nodes vector.
      */
-    const std::vector<Node>& getNodes() const {
+    [[nodiscard]] const std::vector<Node>& getNodes() const {
         return nodes_;
     }
     /**
      * @brief Returns a read-only reference to all edges in the graph.
      * @return Constant reference to the internal edges vector.
      */
-    const std::vector<Edge>& getEdges() const {
+    [[nodiscard]] const std::vector<Edge>& getEdges() const {
         return edges_;
     }
 private:
@@ -112,7 +113,6 @@ private:
      */
     void resetIntersection(std::size_t lhs_idx, std::size_t rhs_idx);
 
-private:
     using ID = std::uint32_t;
     std::vector<Node> nodes_;
     std::vector<Edge> edges_;

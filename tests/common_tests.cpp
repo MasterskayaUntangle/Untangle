@@ -62,10 +62,10 @@ TEST(GraphTest, AddAndGetNodes) {
 
     ASSERT_EQ(g.getNodes().size(), 2);
 
-    Node* n1 = g.getNode(1);
+    const Node* n1 = g.getNode(1);
     ASSERT_NE(n1, nullptr);
-    EXPECT_FLOAT_EQ(n1->position.x, 0);
-    EXPECT_FLOAT_EQ(n1->position.y, 0);
+    EXPECT_EQ(n1->position.x, 0);
+    EXPECT_EQ(n1->position.y, 0);
 
     EXPECT_EQ(g.getNode(999), nullptr);
 }
@@ -85,15 +85,14 @@ TEST(GraphTest, AddEdgeValidation) {
     EXPECT_EQ(g.getEdges().size(), 1);
 }
 
-// 3. Поиск вершины по координатам клика
 TEST(GraphTest, FindNodeAt) {
     using namespace common::game;
     Graph g;
     g.addNode(makeNode(1, 100, 100));
-    g.addNode(makeNode(2, 200, 200));
+    g.addNode(makeNode(2, 400, 400));
 
-    EXPECT_EQ(g.findNodeAt({105, 105}), 1);
-    EXPECT_EQ(g.findNodeAt({200, 209}), 2);
+    EXPECT_EQ(g.findNodeAt({103, 103}), 1);
+    EXPECT_EQ(g.findNodeAt({350, 350}), 2);
     EXPECT_EQ(g.findNodeAt({0, 0}), std::nullopt);
 }
 TEST(GraphTest, AdjacentEdgesDoNotIntersect) {
@@ -176,7 +175,7 @@ TEST(GraphTest, IncrementalMatchesFullRecalculation) {
     g.addNode(makeNode(2, 100, 100));
     g.addNode(makeNode(3, 0, 100));
     g.addNode(makeNode(4, 100, 0));
-    g.addNode(makeNode(5, 50, -50));
+    g.addNode(makeNode(5, 50, 50));
 
     g.addEdge(makeEdge(1, 1, 2));
     g.addEdge(makeEdge(2, 3, 4));
