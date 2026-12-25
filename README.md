@@ -6,13 +6,17 @@ A multiplayer real-time network puzzle. The playing field contains vertices
 (points) connected by edges (threads). Players move vertices around the field
 so that no two threads intersect.
 
-# Build
+## Overview
 
-## Build for Windows
+[Client architecture](docs/src/client_architecture.md)
+
+## Build
+
+### Build for Windows
 
 > The commands are run in PowerShell from the project root.
 
-### Debug
+**Debug:**
 
 ```powershell
 conan install . --output-folder=build/debug --build=missing -s build_type=Debug
@@ -21,7 +25,7 @@ cmake --build build/debug --config Debug
 ctest --test-dir build/debug -C Debug --output-on-failure
 ```
 
-### Release
+**Release:**
 
 ```powershell
 conan install . --output-folder=build/release --build=missing -s build_type=Release
@@ -30,20 +34,19 @@ cmake --build build/release --config Release
 ctest --test-dir build/release -C Release --output-on-failure
 ```
 
-### Deleting the build
+**Remove build artifacts:**
 
 ```powershell
 Remove-Item -Recurse -Force build -ErrorAction SilentlyContinue
 Remove-Item -Force CMakeUserPresets.json -ErrorAction SilentlyContinue
 ```
 
-
-## Build for Linux
+### Build for Linux
 
 > The commands are run in bash from the project root.
-> conan profile detect --force — on the first Conan run.
+> `conan profile detect --force` is run once before the first build.
 
-### Debug
+**Debug:**
 
 ```bash
 conan install . --output-folder=build/debug --build=missing -s build_type=Debug
@@ -54,7 +57,7 @@ cmake --build build/debug
 ctest --test-dir build/debug --output-on-failure
 ```
 
-### Release
+**Release:**
 
 ```bash
 conan install . --output-folder=build/release --build=missing -s build_type=Release
@@ -64,11 +67,10 @@ cmake -S . -B build/release \
 cmake --build build/release
 ctest --test-dir build/release --output-on-failure
 ```
-### Deleting the build
+
+**Remove build artifacts:**
 
 ```bash
 rm -rf build
 rm -f CMakeUserPresets.json
 ```
-
-This builds the client and server executables and the vendored spdlog library.
