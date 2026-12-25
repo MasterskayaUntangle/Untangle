@@ -3,8 +3,9 @@
 
 #include <algorithm>  // std::clamp
 #include <cstdint>    // std::int32_t, std::int64_t
-
 #include "point2d.h"  // Point2D
+
+#include <limits>
 
 namespace common::math {
 
