@@ -12,8 +12,8 @@ namespace common::math {
  * @brief Represents a two-dimensional vector with signed integer components.
  */
 struct Vec2 {
-    std::int32_t dx{0}; ///< Horizontal displacement.
-    std::int32_t dy{0}; ///< Vertical displacement.
+    std::int32_t dx{0};  ///< Horizontal displacement.
+    std::int32_t dy{0};  ///< Vertical displacement.
 
     /**
      * @brief Compares two vectors for equality.
@@ -65,15 +65,12 @@ struct Vec2 {
         const auto dx = static_cast<std::int64_t>(to.x) - static_cast<std::int64_t>(from.x);
         const auto dy = static_cast<std::int64_t>(to.y) - static_cast<std::int64_t>(from.y);
 
-        const auto clampedDx = std::clamp(
-            dx, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
-        const auto clampedDy = std::clamp(
-            dy, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
+        const auto clampedDx =
+            std::clamp(dx, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
+        const auto clampedDy =
+            std::clamp(dy, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
 
-        return Vec2{
-            static_cast<std::int32_t>(clampedDx),
-            static_cast<std::int32_t>(clampedDy)
-        };
+        return Vec2{static_cast<std::int32_t>(clampedDx), static_cast<std::int32_t>(clampedDy)};
     }
 
     /**

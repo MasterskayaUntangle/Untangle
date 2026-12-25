@@ -1,14 +1,14 @@
 #pragma once
 
-#include "client/network/network_client.h"
-#include "common/math/point2d.h"
-#include "common/protocol/messages.h"
-#include "client/session/game_session.h"
-
 #include <cstdint>
 #include <memory>
-#include <vector>
 #include <string>
+#include <vector>
+
+#include "client/network/network_client.h"
+#include "client/session/game_session.h"
+#include "common/math/point2d.h"
+#include "common/protocol/messages.h"
 
 namespace client::session {
 
@@ -19,7 +19,7 @@ struct OnlineRoomState {
     std::uint32_t spectators_count;
 };
 
-class RemoteGameSession:public IGameSession {
+class RemoteGameSession : public IGameSession {
 public:
     RemoteGameSession(std::uint32_t room_id, bool is_spectator, std::shared_ptr<client::network::INetworkClient> net) {}
 
@@ -31,7 +31,6 @@ public:
     void sendChatMessage(std::string text) {}
     void applySnapshot(const common::protocol::GameStateSnapshotMsg& snapshot) {}
     void appendChatMessage(const common::protocol::ChatBroadcastMsg& msg) {}
-
 
     const GameViewState& getViewState() const noexcept override {
         return view_state_;
@@ -47,4 +46,4 @@ private:
     GameViewState view_state_;
     OnlineRoomState online_state_;
 };
-}// namespace client::session
+}  // namespace client::session
