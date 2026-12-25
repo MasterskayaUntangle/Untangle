@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <memory>
+#include <stdexcept>
 #include <variant>
 #include <vector>
 
@@ -22,6 +23,10 @@ public:
 
     std::vector<common::protocol::AnyPacket> sent_packets;
 };
+
+TEST(RemoteGameSessionTests, ThrowsWhenNetworkClientIsNull) {
+    EXPECT_THROW(client::session::RemoteGameSession(1, false, nullptr), std::invalid_argument);
+}
 
 TEST(RemoteGameSessionTests, PlayerSendsNodeActions) {
     auto net = std::make_shared<MockNetworkClient>();
@@ -62,6 +67,15 @@ TEST(RemoteGameSessionTests, SpectatorCanSendChatMessage) {
     const auto* chat_msg = std::get_if<common::protocol::ChatMessageMsg>(&net->sent_packets[0]);
     ASSERT_NE(chat_msg, nullptr);
     EXPECT_EQ(chat_msg->text, "Hello world!");
+}
+
+TEST(RemoteGameSessionTests, EmptyChatMessageIsNotSent) {
+    auto net = std::make_shared<MockNetworkClient>();
+    client::session::RemoteGameSession session(1, false, net);
+
+    session.sendChatMessage("");
+
+    EXPECT_TRUE(net->sent_packets.empty());
 }
 
 TEST(RemoteGameSessionTests, ApplySnapshotUpdatesState) {
