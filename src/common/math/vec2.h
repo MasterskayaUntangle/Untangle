@@ -3,8 +3,9 @@
 
 #include <algorithm>  // std::clamp
 #include <cstdint>    // std::int32_t, std::int64_t
-
 #include "point2d.h"  // Point2D
+
+#include <limits>
 
 namespace common::math {
 
@@ -62,17 +63,15 @@ struct Vec2 {
      * @note Each resulting component is clamped to the std::int32_t range.
      */
     [[nodiscard]] static constexpr Vec2 fromPoints(Point2D from, Point2D to) noexcept {
-        const auto dx = static_cast<std::int64_t>(to.x) - static_cast<std::int64_t>(from.x);
-        const auto dy = static_cast<std::int64_t>(to.y) - static_cast<std::int64_t>(from.y);
+        constexpr auto minVal = static_cast<std::int64_t>(std::numeric_limits<std::int32_t>::min());
+        constexpr auto maxVal = static_cast<std::int64_t>(std::numeric_limits<std::int32_t>::max());
 
-        const auto clampedDx = std::clamp(
-            dx, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
-        const auto clampedDy = std::clamp(
-            dy, static_cast<std::int64_t>(INT32_MIN), static_cast<std::int64_t>(INT32_MAX));
+        const auto dx = static_cast<std::int64_t>(to.x) - from.x;
+        const auto dy = static_cast<std::int64_t>(to.y) - from.y;
 
         return Vec2{
-            static_cast<std::int32_t>(clampedDx),
-            static_cast<std::int32_t>(clampedDy)
+            static_cast<std::int32_t>(std::clamp(dx, minVal, maxVal)),
+            static_cast<std::int32_t>(std::clamp(dy, minVal, maxVal))
         };
     }
 
