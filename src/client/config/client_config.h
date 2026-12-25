@@ -1,12 +1,12 @@
 #pragma once
-#include <string>
 #include <cstdint>
 #include <filesystem>
+#include <string>
+#include <utility>
 
-namespace client::config{
+namespace client::config {
 
-namespace fs = std::filesystem;
-struct ClientConfig{
+struct ClientConfig {
     std::uint32_t max_unlocked_level = 0;
     std::uint32_t window_width = 1280;
     std::uint32_t window_height = 720;
@@ -16,16 +16,26 @@ struct ClientConfig{
     std::uint16_t server_port = 8080;
 };
 
-class ClientConfigStorage{
+class ClientConfigStorage {
 public:
-    explicit ClientConfigStorage(fs::path file_path) : file_path_(file_path) {
-    }
-    ClientConfig load(){
-        return ClientConfig();
-    }
-    bool save(const ClientConfig& /*config*/){}
+    explicit ClientConfigStorage(std::filesystem::path file_path) noexcept : file_path_(std::move(file_path)) {}
+
+    /**
+     * @brief Загружает настройки клиента из JSON-файла.
+     * @return Загруженные настройки или настройки по умолчанию,
+     *         если файл отсутствует или повреждён.
+     */
+    [[nodiscard]] ClientConfig load();
+
+    /**
+     * @brief Сохраняет настройки клиента в JSON-файл.
+     * @param config Настройки клиента для сохранения.
+     * @return true при успешном сохранении, иначе false.
+     */
+    [[nodiscard]] bool save(const ClientConfig& config);
+
 private:
-    fs::path file_path_;
+    std::filesystem::path file_path_;
 };
 
-}// client::config
+}  // namespace client::config

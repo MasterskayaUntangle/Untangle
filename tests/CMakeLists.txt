@@ -3,6 +3,7 @@ add_executable(untangle_tests
     client_tests.cpp
     server_tests.cpp
     common/test_logger.cpp
+    test_client_config.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
@@ -10,6 +11,7 @@ target_link_libraries(untangle_tests PRIVATE
     common_lib
     GTest::gtest_main
     Threads::Threads
+    untangle_client_lib
 )
 
 include(GoogleTest)
