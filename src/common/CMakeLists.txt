@@ -9,6 +9,7 @@ game/untangle_engine.h
 logging/logger.h
 logging/logger.cpp  
 math/geometry.h 
+math/geometry.cpp
 math/point2d.h 
 math/vec2.h 
 math/vec2.cpp
