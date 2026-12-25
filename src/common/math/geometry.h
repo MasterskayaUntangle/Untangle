@@ -56,8 +56,8 @@ private:
      * @param q Second (pivot) point.
      * @param r Third (end) point.
      * @return 0 if the points are collinear;
-     *         1 if the orientation is counterclockwise;
-     *        -1 if the orientation is clockwise.
+     *         1 if the orientation is clockwise;
+     *        -1 if the orientation is counterclockwise
      */
     [[nodiscard]] static int orientation(Point2D p, Point2D q, Point2D r);
 };
