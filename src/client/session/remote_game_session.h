@@ -26,7 +26,7 @@ public:
     void onNodeGrab(std::uint32_t node_id) override;
     void onNodeDrag(std::uint32_t node_id, common::math::Point2D new_pos) override;
     void onNodeRelease(std::uint32_t node_id) override;
-    void update(double /*dt*/) override{};
+    void update(double /*dt*/) override {}
 
     /**
      * @brief Отправляет сообщение в чат игровой комнаты.
@@ -49,11 +49,11 @@ public:
      */
     void appendChatMessage(const common::protocol::ChatBroadcastMsg& msg);
 
-    const GameViewState& getViewState() const noexcept override {
+    [[nodiscard]] const GameViewState& getViewState() const noexcept override {
         return view_state_;
     }
 
-    const OnlineRoomState& getOnlineState() const noexcept {
+    [[nodiscard]] const OnlineRoomState& getOnlineState() const noexcept {
         return online_state_;
     }
 

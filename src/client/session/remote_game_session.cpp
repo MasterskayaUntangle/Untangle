@@ -1,5 +1,6 @@
 #include "remote_game_session.h"
 
+#include <stdexcept>
 #include <utility>
 
 namespace client::session {
@@ -7,8 +8,11 @@ namespace client::session {
 RemoteGameSession::RemoteGameSession(std::uint32_t room_id,
                                      bool is_spectator,
                                      std::shared_ptr<client::network::INetworkClient> net) :
-    room_id_(room_id),
-    net_client_(std::move(net)) {
+    room_id_(room_id), net_client_(std::move(net)) {
+    if (!net_client_) {
+        throw std::invalid_argument("Network client cannot be null");
+    }
+
     view_state_.is_read_only = is_spectator;
 }
 
@@ -40,6 +44,10 @@ void RemoteGameSession::onNodeRelease(std::uint32_t node_id) {
 }
 
 void RemoteGameSession::sendChatMessage(std::string text) {
+    if (text.empty()) {
+        return;
+    }
+
     common::protocol::ChatMessageMsg msg{std::move(text)};
     net_client_->sendPacket(msg);
 }
