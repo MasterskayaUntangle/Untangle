@@ -14,6 +14,7 @@ add_library(untangle_client_lib STATIC
     ui/sfml_renderer.h 
     ui/ui_action.h 
     ui/ui_manager.h
+    ui/ui_manager.cpp
 )
 
 target_include_directories(untangle_client_lib PUBLIC ${PROJECT_SOURCE_DIR}/src)
