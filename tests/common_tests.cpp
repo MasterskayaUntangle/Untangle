@@ -1,6 +1,7 @@
 
 #include "common/math/vec2.h"
-#include"common/math/geometry.h"
+#include "common/math/geometry.h"
+#include <limits>
 
 TEST(CommonSuite, Vec2Contract) {
     static_assert(sizeof(common::math::Vec2) == 2 * sizeof(std::int32_t));
