@@ -30,19 +30,11 @@ public:
     }
     void showError(std::string /*message*/){
     }
-    UiAction renderMainMenu(config::ClientConfig& /*config*/){
-        return {};
-    }
-    UiAction renderLevelSelect(std::uint32_t /*max_level*/){
-         return {};
-    }
-    UiAction renderLobby(std::span<const common::protocol::RoomInfoDto> /*rooms*/){
-         return {};
-    }
+    UiAction renderMainMenu(config::ClientConfig& /*config*/);
+    UiAction renderLevelSelect(std::uint32_t /*max_level*/);
+    UiAction renderLobby(std::span<const common::protocol::RoomInfoDto> /*rooms*/);
     UiAction renderGameHud(const session::GameViewState& /*state*/,
-                           session::RemoteGameSession* remote = nullptr){
-         return {};
-    }
+                           session::RemoteGameSession* /*remote = nullptr*/);
 private:
     bool show_connect_popup_{false};
     sf::RenderWindow& window_;
