@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "packet_types.h"
 #include "messages.h"
+#include "packet_types.h"
 
 namespace common::protocol {
 

@@ -1,13 +1,13 @@
 #pragma once
-#include <span>
-#include <optional>
-#include <vector>
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <vector>
 
-namespace common::protocol{
+namespace common::protocol {
 
-enum class EPacketType : std::uint8_t{
+enum class EPacketType : std::uint8_t {
     AuthHello = 1,
     RequestLobby = 2,
     CreateRoom = 3,
@@ -28,7 +28,7 @@ enum class EPacketType : std::uint8_t{
 /**
  * @brief Сетевой кадр.
  */
-struct FrameView{
+struct FrameView {
     EPacketType type;
     std::span<const uint8_t> payload;
 };
@@ -36,11 +36,10 @@ struct FrameView{
 /**
  * @brief Потоковый фрейм-кодек с нулевым копированием при чтении
  */
-class FrameCodec{
-
+class FrameCodec {
 public:
-    static constexpr std::size_t  kHeaderSize = 5;
-    static constexpr std::size_t  kMaxPayloadSize = 1048576;
+    static constexpr std::size_t kHeaderSize = 5;
+    static constexpr std::size_t kMaxPayloadSize = 1048576;
 
 public:
     /**
@@ -49,7 +48,7 @@ public:
      * @param payload данные на отправку
      * @return буфер, содержащий заголовок и прикладные данные
      */
-    std::vector<uint8_t> encode(EPacketType /*type*/, std::span<const uint8_t> /*payload*/){
+    std::vector<uint8_t> encode(EPacketType /*type*/, std::span<const uint8_t> /*payload*/) {
         return std::vector<uint8_t>();
     }
 
@@ -57,9 +56,7 @@ public:
      * @brief Добавить новую порцию байт из потока во внутренний буфер чтения
      * @param raw_bytes указатель на поток байт
      */
-    void feed(std::span<const uint8_t> /*raw_bytes*/){
-
-    }
+    void feed(std::span<const uint8_t> /*raw_bytes*/) {}
     /**
      * @brief Извлечь следующий  кадр из накопленного буфера.
      * @warning Возвращаемый FrameView::payload ссылается
@@ -67,22 +64,20 @@ public:
      *          вызова feed(), clear().
      * @return даныне кадра, либо std::nullopt, если данных пока недостаточно.
      */
-    [[nodiscard]] std::optional<FrameView> tryPopFrame(){
+    [[nodiscard]] std::optional<FrameView> tryPopFrame() {
         return std::nullopt;
     }
     /**
      * @brief очищает внутренний буффер
      */
-    void clear() noexcept{
-    }
-private:
-    void compactIfNeeded(){
+    void clear() noexcept {}
 
-    }
+private:
+    void compactIfNeeded() {}
 
 private:
     size_t read_offset_ = 0;
     std::vector<uint8_t> read_buffer_;
 };
 
-}// common::protocol
+}  // namespace common::protocol

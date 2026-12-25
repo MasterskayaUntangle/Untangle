@@ -9,8 +9,8 @@ namespace common::math {
  * @brief Represents a two-dimensional point with unsigned integer coordinates.
  */
 struct Point2D {
-    std::uint32_t x{0}; ///< X coordinate.
-    std::uint32_t y{0}; ///< Y coordinate.
+    std::uint32_t x{0};  ///< X coordinate.
+    std::uint32_t y{0};  ///< Y coordinate.
 
     /**
      * @brief Adds two points component-wise.

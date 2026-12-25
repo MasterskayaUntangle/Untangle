@@ -1,14 +1,13 @@
 #pragma once
 
-#include "../math/point2d.h"
-
-#include "node.h"
-#include "edge.h"
-
-#include <vector>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
-#include <cstddef>
+#include <vector>
+
+#include "../math/point2d.h"
+#include "edge.h"
+#include "node.h"
 
 namespace common::game {
 class Graph {

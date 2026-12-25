@@ -229,22 +229,21 @@ struct ErrorNoticeMsg {
  * @brief Strictly valid type-safe variant holding any protocol message.
  *        Use std::optional<AnyPacket> where the absence of a packet is possible.
  */
-using AnyPacket = std::variant<
-    AuthHelloMsg,
-    RequestLobbyMsg,
-    CreateRoomMsg,
-    JoinRoomMsg,
-    LeaveRoomMsg,
-    SelectNodeMsg,
-    MoveNodeMsg,
-    ReleaseNodeMsg,
-    ChatMessageMsg,
-    WelcomeMsg,
-    LobbySnapshotMsg,
-    RoomJoinedMsg,
-    GameStateSnapshotMsg,
-    ChatBroadcastMsg,
-    ErrorNoticeMsg>;
+using AnyPacket = std::variant<AuthHelloMsg,
+                               RequestLobbyMsg,
+                               CreateRoomMsg,
+                               JoinRoomMsg,
+                               LeaveRoomMsg,
+                               SelectNodeMsg,
+                               MoveNodeMsg,
+                               ReleaseNodeMsg,
+                               ChatMessageMsg,
+                               WelcomeMsg,
+                               LobbySnapshotMsg,
+                               RoomJoinedMsg,
+                               GameStateSnapshotMsg,
+                               ChatBroadcastMsg,
+                               ErrorNoticeMsg>;
 
 /**
  * @brief Resolves the corresponding PacketType wire identifier for a given AnyPacket instance.
@@ -253,7 +252,9 @@ using AnyPacket = std::variant<
  */
 [[nodiscard]] constexpr PacketType getPacketType(const AnyPacket& packet) noexcept {
     return std::visit(
-        [](const auto& msg) constexpr noexcept -> PacketType { return msg.kType; },
+        [](const auto& msg) constexpr noexcept -> PacketType {
+            return msg.kType;
+        },
         packet);
 }
 
