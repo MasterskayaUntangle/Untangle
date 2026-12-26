@@ -184,3 +184,6 @@ __cmake_systeminformation/CMakeLists.txt
 
 # Tags
 tags
+
+# ImGui
+imgui.ini

@@ -10,10 +10,12 @@
 #include "client/ui/ui_action.h"
 
 namespace client::config {
+
 struct ClientConfig;
 }
 
 namespace common::protocol {
+
 struct RoomInfoDto;
 }
 
@@ -43,6 +45,8 @@ private:
     bool show_connect_popup_{false};
     sf::RenderWindow& window_;
     std::optional<std::string> error_message_;
+    std::optional<std::uint32_t> selected_room_id_;  //< выбранная комната
+    char chat_input_[256]{};
 };
 
 }  // namespace client::app_ui
