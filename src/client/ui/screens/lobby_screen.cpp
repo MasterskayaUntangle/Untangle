@@ -22,7 +22,7 @@ UiAction UiManager::renderLobby(std::span<const common::protocol::RoomInfoDto> r
                      ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse)) {
         // Кнопка создания новой комнаты, возвращает CreateRoomAction
         if (ImGui::Button("New game")) {
-            action = CreateRoomAction{"New room", 4, 1};
+            action = CreateRoomAction{"New room"};
         }
         // Кнопка обновления списка комнат
         ImGui::SameLine();
