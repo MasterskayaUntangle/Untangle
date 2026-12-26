@@ -156,7 +156,8 @@ TEST(FrameCodecTest, PayloadTooLarge) {
     auto type = PacketType::AuthHello;
     Bytes payload(FrameCodec::kMaxPayloadSize, 0);
 
-    EXPECT_THROW(FrameCodec::encode(type, payload), std::runtime_error);
+    std::vector<std::uint8_t> encoded;
+    EXPECT_THROW(encoded = FrameCodec::encode(type, payload), std::runtime_error);
 }
 
 // Тестирование максимально допустимой длины при отправке
@@ -164,7 +165,8 @@ TEST(FrameCodecTest, MaxSizePayload) {
     auto type = PacketType::AuthHello;
     Bytes payload(FrameCodec::kMaxPayloadSize - 1, 0);
 
-    EXPECT_NO_THROW(FrameCodec::encode(type, payload));
+    std::vector<std::uint8_t> encoded;
+    EXPECT_NO_THROW(encoded = FrameCodec::encode(type, payload));
 }
 
 // тест на защиту от превышения лимита длины при получении
