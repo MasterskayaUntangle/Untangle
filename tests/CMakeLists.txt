@@ -11,6 +11,7 @@ add_executable(untangle_tests
     ${PROJECT_SOURCE_DIR}/src/common/game/level_generator.cpp
     ${PROJECT_SOURCE_DIR}/src/common/logging/logger.cpp    
     common/test_generator.cpp
+    client/test_local_game_session.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
