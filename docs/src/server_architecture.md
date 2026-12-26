@@ -1,0 +1,3 @@
+# Server architecture
+
+In progress
