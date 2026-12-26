@@ -46,6 +46,7 @@ private:
     sf::RenderWindow& window_;
     std::optional<std::string> error_message_;
     std::optional<std::uint32_t> selected_room_id_;  //< выбранная комната
+    char chat_input_[256]{};
 };
 
 }  // namespace client::app_ui

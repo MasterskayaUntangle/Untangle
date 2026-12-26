@@ -17,6 +17,7 @@ add_library(untangle_client_lib STATIC
     ui/ui_manager.h
     ui/ui_manager.cpp
     ui/screens/lobby_screen.cpp
+    ui/screens/game_hud.cpp
 )
 
 target_include_directories(untangle_client_lib PUBLIC ${PROJECT_SOURCE_DIR}/src)
