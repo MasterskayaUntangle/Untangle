@@ -17,6 +17,30 @@
 
 namespace client::app_ui {
 
+/**
+ * @brief Состояния экранов приложения
+ *
+ * @details Текущее состояние хранится в app_controller и определяет, какой
+ * экран отрисовывается. Смена состояния происходит при обработке UiAction (из ui_action.h)
+ * в app_controller::handleUiAction
+ *
+ * Экраны
+ * Menu - главное меню, подключение к серверу
+ * Lobby - экран со списком комнат и возможностью создать свою комнату
+ * LvlSelect - экран выбор уровня
+ * Game - экран с игровым процессом
+ *
+ * Условия переходов
+ * Menu - Lobby        действие ConnectServerAction
+ * Lobby - LvlSelect   действие CreateRoomAction, JoinRoomAction
+ * LvlSelect - Game    действие StartLocalAction
+ * Lobby - Menu        действие ExitToMenuAction
+ * Game - Menu         действие ExitToMenuAction
+ *
+ * Невозможные переходы
+ * Menu - Game         в игру нельзя попасть не выбрав комнату/уровень
+ */
+
 enum class ScreenState {
     MainMenu = 0,
     LevelSelect,
@@ -34,7 +58,7 @@ private:
 
 private:
     sf::RenderWindow window_;
-    ScreenState current_screen_;
+    //ScreenState current_screen_;
     client::config::ClientConfigStorage config_storage_;
     client::config::ClientConfig config_;
     std::optional<std::uint32_t> session_id_;
