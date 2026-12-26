@@ -6,7 +6,7 @@ add_executable(untangle_tests
     common/geometry_tests.cpp
     client/sfml_renderer_tests.cpp
     ../src/client/ui/sfml_renderer.cpp
-
+    common/test_frame_codec.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
