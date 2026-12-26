@@ -26,8 +26,8 @@ struct FrameView {
 class FrameCodec {
 public:
     static constexpr std::size_t kHeaderSize = 5;
-    // kMaxPayloadSize - максимальная длина поля length (type + payload). Максимальный размер payload = kMaxPayloadSize
-    // - 1
+    // kMaxPayloadSize - максимальная длина поля length (type + payload).
+    // Максимальный размер payload = kMaxPayloadSize - 1
     static constexpr std::size_t kMaxPayloadSize = 1048576;
 
     /**
