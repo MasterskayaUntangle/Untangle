@@ -1,5 +1,4 @@
 cmake_minimum_required(VERSION 3.30)
-cmake_minimum_required(VERSION 3.30)
 
 project(untangle CXX)
 set(CMAKE_CXX_STANDARD 20)
@@ -38,8 +37,12 @@ else()
     )
 endif()
 
-# Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
-add_library(common_lib STATIC src/common/protocol/serializer.cpp)
+# Common library shared by client, server, and tests
+add_library(common_lib STATIC
+    src/common/logging/logger.cpp
+    src/common/math/geometry.cpp
+    src/common/protocol/serializer.cpp
+)
 target_include_directories(common_lib PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(common_lib PUBLIC
     Boost::headers  # asio (header-only)
@@ -81,13 +84,13 @@ add_subdirectory(tests)
 # Generate project-wide ctags (optional)
 find_program(CTAGS ctags)
 if(CTAGS)
-set(CTAGS_ARGS
-    -R
-    --c++-kinds=+p                  # add function prototypes
-    --fields=+iaS                   # add inheritance, access, signature
-    --extras=+q                     # add fully qualified names
-    --exclude=${CMAKE_BINARY_DIR}   # skip build dir
-    --exclude=static                # skip third-party code
+    set(CTAGS_ARGS
+        -R
+        --c++-kinds=+p                  # add function prototypes
+        --fields=+iaS                   # add inheritance, access, signature
+        --extras=+q                     # add fully qualified names
+        --exclude=${CMAKE_BINARY_DIR}   # skip build dir
+        --exclude=static                # skip third-party code
     )
     # Manual: cmake --build build --parallel --target tags (or make tags).
     # To regenerate tags on every build, add ALL: add_custom_target(tags ALL ...)
