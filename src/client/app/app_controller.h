@@ -29,12 +29,12 @@ public:
     static void run();
 
 private:
-    void handleUiAction(const UiAction& /*action*/);
+    void handleUiAction(const UiAction& action);
     void processNetworkPackets();
 
 private:
     sf::RenderWindow window_;
-    // ScreenState current_screen_;
+    ScreenState current_screen_;
     client::config::ClientConfigStorage config_storage_;
     client::config::ClientConfig config_;
     std::optional<std::uint32_t> session_id_;
