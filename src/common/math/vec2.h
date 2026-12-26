@@ -3,6 +3,7 @@
 
 #include <algorithm>  // std::clamp
 #include <cstdint>    // std::int32_t, std::int64_t
+#include <limits>
 
 #include "point2d.h"  // Point2D
 

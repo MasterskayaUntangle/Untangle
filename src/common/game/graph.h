@@ -32,7 +32,7 @@ public:
     void addEdge(Edge edge);
 
     /**
-     * @brief Retrieves a mutable pointer to a node
+     * @brief Retrieves a read-only pointer to a node
      * @param node_id Unique identifier of the target node
      * @return Pointer to the node if found, or nullptr otherwise
      */
@@ -42,7 +42,7 @@ public:
      * @brief Moves a node to a new 2D position and incrementally updates affected intersections
      * @param node_id Unique identifier of the node to move
      * @param new_pos New 2D coordinates for the node
-     * !!! After moving the node, be sure to call the method recalculateForNode !!!
+     * !!! recalculateForNode is called from this method !!!
      * @return true if the node exists and was moved, false otherwise
      */
     bool moveNode(std::uint32_t node_id, math::Point2D new_pos);
