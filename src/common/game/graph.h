@@ -3,13 +3,13 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "../math/point2d.h"
 #include "edge.h"
 #include "node.h"
-#include <unordered_map>
-#include <unordered_set>
 
 namespace common::game {
 
@@ -18,7 +18,6 @@ namespace common::game {
  */
 class Graph {
 public:
-
     /**
      * @brief Adds a new node to the graph
      *  Does nothing if a node with the same ID already exists
@@ -88,6 +87,7 @@ public:
     [[nodiscard]] const std::vector<Edge>& getEdges() const {
         return edges_;
     }
+
 private:
     /**
      * @brief Checks whether two edges geometrically intersect.
@@ -117,10 +117,12 @@ private:
     std::vector<Node> nodes_;
     std::vector<Edge> edges_;
 
-    std::unordered_map<ID, std::size_t> id_node_to_index_; ///< Maps node IDs to their indices in nodes_
-    std::unordered_map<ID, std::vector<std::size_t>> node_to_edges_; ///< Adjacency list mapping node IDs to incident edge indices.
-    std::vector<std::size_t> edge_intersection_counts_; ///< Number of active intersections per edge (parallel to edges_)
-    std::unordered_set<std::uint64_t> intersecting_edge_pairs_; ///< Set of packed edge index pairs representing active intersections.
-
+    std::unordered_map<ID, std::size_t> id_node_to_index_;  ///< Maps node IDs to their indices in nodes_
+    std::unordered_map<ID, std::vector<std::size_t>>
+        node_to_edges_;  ///< Adjacency list mapping node IDs to incident edge indices.
+    std::vector<std::size_t>
+        edge_intersection_counts_;  ///< Number of active intersections per edge (parallel to edges_)
+    std::unordered_set<std::uint64_t>
+        intersecting_edge_pairs_;  ///< Set of packed edge index pairs representing active intersections.
 };
 }  // namespace common::game

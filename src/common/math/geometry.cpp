@@ -6,7 +6,6 @@
 
 #include "vec2.h"
 
-
 namespace common::math {
 
 namespace {

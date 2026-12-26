@@ -59,4 +59,4 @@ private:
     [[nodiscard]] static int orientation(Point2D p, Point2D q, Point2D r);
 };
 
-} // namespace common::math
+}  // namespace common::math

@@ -68,10 +68,8 @@ struct Vec2 {
         const auto dx = static_cast<std::int64_t>(to.x) - from.x;
         const auto dy = static_cast<std::int64_t>(to.y) - from.y;
 
-        return Vec2{
-            static_cast<std::int32_t>(std::clamp(dx, minVal, maxVal)),
-            static_cast<std::int32_t>(std::clamp(dy, minVal, maxVal))
-        };
+        return Vec2{static_cast<std::int32_t>(std::clamp(dx, minVal, maxVal)),
+                    static_cast<std::int32_t>(std::clamp(dy, minVal, maxVal))};
     }
     /** |a| * |b| * cos(theta) */
     [[nodiscard]] constexpr std::int64_t dot(const Vec2& other) const noexcept {
