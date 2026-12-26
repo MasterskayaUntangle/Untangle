@@ -3,14 +3,10 @@ add_executable(untangle_tests
     client_tests.cpp
     server_tests.cpp
     common/test_logger.cpp
-<<<<<<< HEAD
     common/geometry_tests.cpp
     client/sfml_renderer_tests.cpp
     ../src/client/ui/sfml_renderer.cpp
-
-=======
     common/test_frame_codec.cpp
->>>>>>> 2e18e3f (add FrameCodec tests)
 )
 
 target_link_libraries(untangle_tests PRIVATE
