@@ -12,6 +12,7 @@ add_library(untangle_client_lib STATIC
     session/remote_game_session.h
     ui/renderer.h 
     ui/sfml_renderer.h 
+    ui/sfml_renderer.cpp
     ui/ui_action.h 
     ui/ui_manager.h
 )

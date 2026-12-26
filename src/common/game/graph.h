@@ -12,18 +12,18 @@
 namespace common::game {
 class Graph {
 public:
-    void addNode(Node node) {}
-    void addEdge(Edge edge) {}
+    void addNode(Node /*node*/) {}
+    void addEdge(Edge /*edge*/) {}
 
-    Node* getNode(std::uint32_t node_id) {
+    Node* getNode(std::uint32_t /*node_id*/) {
         return nullptr;
     }
 
-    bool moveNode(std::uint32_t node_id, common::math::Point2D new_pos) {
+    bool moveNode(std::uint32_t /*node_id*/, common::math::Point2D /*new_pos*/) {
         return false;
     }
 
-    std::optional<std::uint32_t> findNodeAt(common::math::Point2D pos) {
+    std::optional<std::uint32_t> findNodeAt(common::math::Point2D /*pos*/) {
         return std::nullopt;
     }
 
@@ -40,7 +40,7 @@ public:
      * @param moved_node_id - идентификатор перемещённой вершины;
      * @return - количество пересечений;
      */
-    std::size_t recalculateForNode(std::uint32_t moved_node_id) {
+    std::size_t recalculateForNode(std::uint32_t /*moved_node_id*/) {
         return 0;
     }
 
