@@ -1,5 +1,6 @@
 add_executable(untangle_tests
     common/test_math_primitives.cpp
+    common/test_geometry.cpp
     client_tests.cpp
     server_tests.cpp
     ../src/common/math/geometry.cpp
