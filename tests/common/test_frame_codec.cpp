@@ -73,10 +73,9 @@ void expectFrame(FrameCodec& codec, PacketType type, const Bytes& payload) {
 
 // Тестирование кодирования одиночного пакета
 TEST(FrameCodecTest, EncodeSingleFrame) {
-    FrameCodec codec;
     auto type = PacketType::AuthHello;
     Bytes payload{1, 2};
-    auto actual = codec.encode(type, payload);
+    auto actual = FrameCodec::encode(type, payload);
 
     Bytes expected = {0, 0, 0, 3, 1, 1, 2};
     EXPECT_EQ(actual, expected);
@@ -154,20 +153,18 @@ TEST(FrameCodecTest, EmptyPayload) {
 
 // Тестирование на защиту от превышения лимита длины на 1 байт при отправке
 TEST(FrameCodecTest, PayloadTooLarge) {
-    FrameCodec codec;
     auto type = PacketType::AuthHello;
     Bytes payload(FrameCodec::kMaxPayloadSize, 0);
 
-    EXPECT_THROW(codec.encode(type, payload), std::runtime_error);
+    EXPECT_THROW(FrameCodec::encode(type, payload), std::runtime_error);
 }
 
 // Тестирование максимально допустимой длины при отправке
 TEST(FrameCodecTest, MaxSizePayload) {
-    FrameCodec codec;
     auto type = PacketType::AuthHello;
     Bytes payload(FrameCodec::kMaxPayloadSize - 1, 0);
 
-    EXPECT_NO_THROW(codec.encode(type, payload));
+    EXPECT_NO_THROW(FrameCodec::encode(type, payload));
 }
 
 // тест на защиту от превышения лимита длины при получении
@@ -175,14 +172,16 @@ TEST(FrameCodecTest, ReceivedPayloadTooLarge) {
     FrameCodec codec;
     Bytes frame{255, 255, 255, 255, 1};
     codec.feed(frame);
-    EXPECT_THROW((void)codec.tryPopFrame(), std::runtime_error);
+    std::optional<common::protocol::FrameView> fv;
+    EXPECT_THROW(fv = codec.tryPopFrame(), std::runtime_error);
 }
 
 TEST(FrameCodecTest, ZeroLengthFrame) {
     FrameCodec codec;
     Bytes frame{0, 0, 0, 0};
     codec.feed(frame);
-    EXPECT_THROW((void)codec.tryPopFrame(), std::runtime_error);
+    std::optional<common::protocol::FrameView> fv;
+    EXPECT_THROW(fv = codec.tryPopFrame(), std::runtime_error);
 }
 
 // Тестирование кодирования и декодирования вместе
@@ -190,7 +189,7 @@ TEST(FrameCodecTest, RoundTrip) {
     FrameCodec codec;
     auto type = PacketType::AuthHello;
     Bytes payload{1, 2};
-    auto actual = codec.encode(type, payload);
+    auto actual = FrameCodec::encode(type, payload);
 
     codec.feed(actual);
     expectFrame(codec, type, payload);
