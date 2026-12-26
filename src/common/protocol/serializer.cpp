@@ -16,7 +16,11 @@ using Json = nlohmann::json;
 
 /// Visit only the active DTO. The frame codec writes the type separately.
 Json packetBody(const AnyPacket& packet) {
-    return std::visit([](const auto& message) -> Json { return message; }, packet);
+    return std::visit(
+        [](const auto& message) -> Json {
+            return message;
+        },
+        packet);
 }
 
 /// Check numeric fields before the generated adapters can narrow them to uint32_t.

@@ -2,10 +2,9 @@
 
 #include <cstdint>
 #include <limits>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <stdexcept>
-
-#include <nlohmann/json.hpp>
 
 #include "common/protocol/messages.h"
 
@@ -82,9 +81,14 @@ namespace common::protocol {
 /// @name Named CBOR fields of nested DTOs and packet bodies.
 /// The frame header carries the packet type. Each listed field is required.
 /// @{
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RoomInfoDto, room_id, room_name, difficulty,
-                                   players_count, max_players,
-                                   spectators_count, is_solved)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RoomInfoDto,
+                                   room_id,
+                                   room_name,
+                                   difficulty,
+                                   players_count,
+                                   max_players,
+                                   spectators_count,
+                                   is_solved)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(PlayerCursorDto, session_id, nickname, position, color_rgba)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(AuthHelloMsg, nickname, protocol_version)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(CreateRoomMsg, room_name, difficulty, max_players)
@@ -96,9 +100,16 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ChatMessageMsg, text)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(WelcomeMsg, session_id, server_message)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(LobbySnapshotMsg, rooms)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RoomJoinedMsg, room_id, assigned_color_rgba, is_spectator)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(GameStateSnapshotMsg, room_id, nodes, edges, cursors,
-                                   elapsed_seconds, intersections_count, players_count,
-                                   spectators_count, is_solved)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(GameStateSnapshotMsg,
+                                   room_id,
+                                   nodes,
+                                   edges,
+                                   cursors,
+                                   elapsed_seconds,
+                                   intersections_count,
+                                   players_count,
+                                   spectators_count,
+                                   is_solved)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ChatBroadcastMsg, sender_session_id, sender_nickname, text)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ErrorNoticeMsg, error_code, message)
 /// @}

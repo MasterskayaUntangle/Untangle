@@ -1,15 +1,13 @@
-#include "common/protocol/serializer.h"
-
 #include <cstdint>
+#include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <variant>
 #include <vector>
 
-#include <gtest/gtest.h>
-#include <nlohmann/json.hpp>
+#include "common/protocol/serializer.h"
 
-namespace common::protocol {
-namespace {
+namespace common::protocol { namespace {
 
 using Json = nlohmann::json;
 
@@ -189,5 +187,4 @@ TEST(SerializerTest, DebugJsonShowsFieldsOrReportsInvalidData) {
     EXPECT_EQ(serializer.toDebugJsonString(PacketType::JoinRoom, bytes), "Invalid CBOR data");
 }
 
-}  // namespace
-}  // namespace common::protocol
+}}  // namespace common::protocol
