@@ -3,6 +3,7 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <string>
 #include <system_error>
 
 #include "common/logging/logger.h"
@@ -12,13 +13,13 @@ namespace fs = std::filesystem;
 namespace client::config {
 
 // save() - Сохраняет настройки в файл конфигурации. Возвращает true, если сохранение прошло успешно, иначе false.
-bool ClientConfigStorage::save(const ClientConfig& config) {
+bool ClientConfigStorage::save(const ClientConfig& config) const {
     if (file_path_.has_parent_path()) {
         std::error_code ec;
         fs::create_directories(file_path_.parent_path(), ec);
 
         if (ec) {
-            LOG_ERROR("Failed to create config directorty: {}", ec.message());
+            LOG_ERROR("Failed to create config directory: {}", ec.message());
             return false;
         }
     }
@@ -45,27 +46,27 @@ bool ClientConfigStorage::save(const ClientConfig& config) {
     auto temp_path = file_path_;
     temp_path += ".tmp";
 
-    std::ofstream file_(temp_path);
+    std::ofstream file(temp_path);
 
-    if (!file_) {
+    if (!file) {
         LOG_ERROR("Failed to open config file for writing: {}", temp_path.string());
         return false;
     }
 
-    file_ << data;
-    file_.flush();
+    file << data;
+    file.flush();
 
-    if (file_.fail()) {
+    if (file.fail()) {
         LOG_ERROR("Failed to write config file: {}", temp_path.string());
-        file_.close();
+        file.close();
         std::error_code ec;
         fs::remove(temp_path, ec);
         return false;
     }
 
-    file_.close();
+    file.close();
 
-    if (file_.fail()) {
+    if (file.fail()) {
         LOG_ERROR("Failed to close config file: {}", temp_path.string());
         std::error_code ec;
         fs::remove(temp_path, ec);
@@ -87,10 +88,10 @@ bool ClientConfigStorage::save(const ClientConfig& config) {
 
 // load() - Читает настройки из файла конфигурации. Если файл не существует или не может быть прочитан, возвращает
 // настройки по умолчанию.
-ClientConfig ClientConfigStorage::load() {
+ClientConfig ClientConfigStorage::load() const {
     ClientConfig config;
-    std::ifstream file_(file_path_);
-    if (!file_) {
+    std::ifstream file(file_path_);
+    if (!file) {
         std::error_code ec;
 
         if (!fs::exists(file_path_, ec) && !ec) {
@@ -109,7 +110,7 @@ ClientConfig ClientConfigStorage::load() {
     try {
         nlohmann::json j;
 
-        file_ >> j;
+        file >> j;
 
         if (!j.is_object()) {
             throw std::runtime_error("Config must be a JSON object");
@@ -129,7 +130,7 @@ ClientConfig ClientConfigStorage::load() {
                  file_path_.string(),
                  error.what());
 
-        file_.close();
+        file.close();
 
         config = ClientConfig{};
 

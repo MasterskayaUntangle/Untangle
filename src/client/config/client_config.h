@@ -25,14 +25,14 @@ public:
      * @return Загруженные настройки или настройки по умолчанию,
      *         если файл отсутствует или повреждён.
      */
-    [[nodiscard]] ClientConfig load();
+    [[nodiscard]] ClientConfig load() const;
 
     /**
      * @brief Сохраняет настройки клиента в JSON-файл.
      * @param config Настройки клиента для сохранения.
      * @return true при успешном сохранении, иначе false.
      */
-    [[nodiscard]] bool save(const ClientConfig& config);
+    [[nodiscard]] bool save(const ClientConfig& config) const;
 
 private:
     std::filesystem::path file_path_;
