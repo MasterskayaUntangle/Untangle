@@ -1,6 +1,7 @@
 add_executable(untangle_tests
     common/test_math_primitives.cpp
     client_tests.cpp
+    client/test_input.cpp
     server_tests.cpp
     common/test_logger.cpp
     common/geometry_tests.cpp
@@ -22,3 +23,5 @@ target_link_libraries(untangle_tests PRIVATE
 
 include(GoogleTest)
 gtest_discover_tests(untangle_tests)
+
+target_link_libraries(untangle_tests PRIVATE untangle_client_lib)

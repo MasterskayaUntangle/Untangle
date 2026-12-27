@@ -5,6 +5,7 @@ add_library(untangle_client_lib STATIC
     app/app_controller.cpp
     config/client_config.h 
     input/input_controller.h 
+    input/input_controller.cpp
     network/network_client.h 
     network/tcp_client.h 
     session/game_session.h 
