@@ -22,6 +22,7 @@ public:
     TcpSession(tcp::socket socket, TcpServer& server) : socket_(std::move(socket)), server_(server) {}
 
     void start();
+    void close();
     void sendPacket(const common::protocol::AnyPacket& /*packet*/);
     void sendRawFrame(std::shared_ptr<const std::vector<std::uint8_t>> /*raw_frame*/);
 

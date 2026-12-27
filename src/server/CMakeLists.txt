@@ -2,7 +2,9 @@
 # Сюда будет уходить всё, кроме main.cpp: сеть, сессии, игровая логика.
 add_library(untangle_server_lib STATIC
    tcp_server.cpp
+   tcp_session.cpp
    tcp_server.h
+   tcp_session.h
 )
 
 target_include_directories(untangle_server_lib PUBLIC ${PROJECT_SOURCE_DIR}/src)
