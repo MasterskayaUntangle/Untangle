@@ -18,7 +18,10 @@ void UiManager::init(){
     }
     ImGuiIO& io = ImGui::GetIO();
     io.Fonts->Clear();
-    if ( io.Fonts->AddFontFromFileTTF("resource/LiberationMono-Italic.ttf",18.0f,nullptr,
+
+    const std::filesystem::path current_dir = std::filesystem::path(__FILE__).parent_path();
+    const std::filesystem::path font_path = current_dir / "resourse" / "LiberationMono-Italic.ttf";
+    if ( io.Fonts->AddFontFromFileTTF(font_path.string().c_str(),18.0f,nullptr,
                                      io.Fonts->GetGlyphRangesCyrillic())  == nullptr){
          std::cerr << "error load font!" << std::endl;
     }
@@ -46,6 +49,9 @@ void UiManager::renderErrorPopup(){
     if (!ImGui::IsPopupOpen("Ошибка")) {
         ImGui::OpenPopup("Ошибка");
     }
+    const ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(420.0f, 0.0f), ImGuiCond_Always);
     if ( ImGui::BeginPopupModal("Ошибка", nullptr, ImGuiWindowFlags_AlwaysAutoResize) ){
         ImGui::TextWrapped("%s", error_message_->c_str());
         if ( ImGui::Button("ОК") ){

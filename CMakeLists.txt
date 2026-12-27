@@ -49,6 +49,7 @@ add_executable(untangle_client
     src/client/app/app_controller.cpp
     src/client/main.cpp
     src/client/ui/ui_manager.cpp
+    src/client/ui/menu_screens.cpp
 )
 set_target_properties(untangle_client PROPERTIES
     WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
