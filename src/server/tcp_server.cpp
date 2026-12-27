@@ -1,10 +1,10 @@
 #include "server/tcp_server.h"
 
-#include "server/tcp_session.h"
-#include "common/logging/logger.h"
-
 #include <iostream>
 #include <utility>
+
+#include "common/logging/logger.h"
+#include "server/tcp_session.h"
 
 namespace net = boost::asio;
 
