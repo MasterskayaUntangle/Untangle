@@ -9,14 +9,15 @@ int main() {
     using tcp = boost::asio::ip::tcp;
 
     try {
-        common::logging::Logger::init(
-            "untangle_server", "logs/untangle-server.log", common::logging::LogLevel::Info, true, false);
+        common::logging::Logger::init("untangle_server",
+                                      "logs/untangle-server.log",
+                                      common::logging::LogLevel::Info,
+                                      true,
+                                      false);
 
         {
             boost::asio::io_context io_context;
-            TcpServer server(io_context,
-                             tcp::endpoint(boost::asio::ip::address_v4::loopback(), 8080),
-                             {});
+            TcpServer server(io_context, tcp::endpoint(boost::asio::ip::address_v4::loopback(), 8080), {});
 
             boost::asio::signal_set signals(io_context, SIGINT, SIGTERM);
             signals.async_wait([&](const boost::system::error_code& error, int signal_number) {
