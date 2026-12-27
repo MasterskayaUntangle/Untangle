@@ -1,5 +1,4 @@
 cmake_minimum_required(VERSION 3.30)
-cmake_minimum_required(VERSION 3.30)
 
 project(untangle CXX)
 set(CMAKE_CXX_STANDARD 20)
@@ -38,10 +37,45 @@ else()
     )
 endif()
 
-# Subprojects
-add_subdirectory(src/common)
-add_subdirectory(src/client)
-add_subdirectory(src/server)
+# Common library shared by client, server, and tests
+add_library(common_lib STATIC
+    src/common/logging/logger.cpp
+    src/common/math/geometry.cpp
+    src/common/protocol/serializer.cpp
+)
+target_include_directories(common_lib PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(common_lib PUBLIC
+    Boost::headers  # asio (header-only)
+    Threads::Threads
+    nlohmann_json::nlohmann_json
+    spdlog::spdlog
+)
+
+add_executable(untangle_client
+    src/client/main.cpp
+)
+set_target_properties(untangle_client PROPERTIES
+    WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
+)
+target_link_libraries(untangle_client PRIVATE
+    project_warnings
+    common_lib
+    SFML::System
+    SFML::Window
+    SFML::Graphics
+    ImGui-SFML::ImGui-SFML
+)
+if(WIN32)
+    target_link_libraries(untangle_client PRIVATE SFML::Main)
+endif()
+
+add_executable(untangle_server
+    src/server/main.cpp
+)
+target_link_libraries(untangle_server PRIVATE
+    project_warnings
+    common_lib
+)
 
 # Tests
 enable_testing()
@@ -50,13 +84,13 @@ add_subdirectory(tests)
 # Generate project-wide ctags (optional)
 find_program(CTAGS ctags)
 if(CTAGS)
-set(CTAGS_ARGS
-    -R
-    --c++-kinds=+p                  # add function prototypes
-    --fields=+iaS                   # add inheritance, access, signature
-    --extras=+q                     # add fully qualified names
-    --exclude=${CMAKE_BINARY_DIR}   # skip build dir
-    --exclude=static                # skip third-party code
+    set(CTAGS_ARGS
+        -R
+        --c++-kinds=+p                  # add function prototypes
+        --fields=+iaS                   # add inheritance, access, signature
+        --extras=+q                     # add fully qualified names
+        --exclude=${CMAKE_BINARY_DIR}   # skip build dir
+        --exclude=static                # skip third-party code
     )
     # Manual: cmake --build build --parallel --target tags (or make tags).
     # To regenerate tags on every build, add ALL: add_custom_target(tags ALL ...)
