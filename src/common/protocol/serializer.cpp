@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <exception>
 #include <optional>
+#include <string_view>
 #include <utility>
 #include <variant>
 
@@ -63,6 +64,7 @@ template <std::size_t... Is>
 }  // namespace
 
 /// Serialize only the message body to CBOR.
+/// CBOR encoding follows RFC 8949.
 /// @throws SerializationError if the active DTO cannot be encoded.
 std::vector<std::uint8_t> CborSerializer::serialize(const AnyPacket& packet) {
     try {
@@ -81,7 +83,8 @@ AnyPacket CborSerializer::deserialize(PacketType type, std::span<const std::uint
             throw SerializationError("Expected a CBOR map as the packet body");
         }
         checkNumbers(body, type == GameStateSnapshotMsg::kType);
-        for (const auto* key : {"rooms", "cursors"}) {
+        using namespace std::literals;
+        for (std::string_view key : {"rooms"sv, "cursors"sv}) {
             const auto entries = body.find(key);
             if (entries != body.end() && entries->is_array()) {
                 for (const auto& entry : *entries) {
@@ -104,8 +107,8 @@ AnyPacket CborSerializer::deserialize(PacketType type, std::span<const std::uint
 std::string CborSerializer::toDebugJsonString(PacketType type, std::span<const std::uint8_t> payload) {
     try {
         return packetBody(deserialize(type, payload)).dump(4);
-    } catch (const std::exception&) {
-        return "Invalid CBOR data";
+    } catch (const std::exception& e) {
+        return std::string("Invalid CBOR data: ") + e.what();
     }
 }
 

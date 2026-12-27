@@ -1,7 +1,9 @@
 #include <cstdint>
 #include <gtest/gtest.h>
+#include <limits>
 #include <nlohmann/json.hpp>
 #include <optional>
+#include <string_view>
 #include <variant>
 #include <vector>
 
@@ -154,10 +156,24 @@ TEST(SerializerTest, RejectsInvalidLockOwner) {
     }
 }
 
+TEST(SerializerTest, Uint32Boundary) {
+    constexpr auto kMaxValid = std::numeric_limits<std::uint32_t>::max();
+    constexpr auto kOverflow = static_cast<std::uint64_t>(kMaxValid) + 1;
+    CborSerializer serializer;
+
+    Json body = {{"node_id", kMaxValid}};
+    const auto bytes = Json::to_cbor(body);
+    const auto packet = serializer.deserialize(PacketType::SelectNode, bytes);
+    ASSERT_TRUE(std::holds_alternative<SelectNodeMsg>(packet));
+    EXPECT_EQ(std::get<SelectNodeMsg>(packet).node_id, kMaxValid);
+
+    body["node_id"] = kOverflow;
+    const auto invalid = Json::to_cbor(body);
+    EXPECT_THROW((void)serializer.deserialize(PacketType::SelectNode, invalid), SerializationError);
+}
+
 TEST(SerializerTest, RejectsNarrowingInDtoFields) {
     CborSerializer serializer;
-    const Json badId = {{"node_id", 4294967296ULL}};
-    EXPECT_THROW(serializer.deserialize(PacketType::SelectNode, Json::to_cbor(badId)), SerializationError);
     auto body = Json::from_cbor(serializer.serialize(makeSnapshot()));
     body.at("cursors").at(0).at("session_id") = 1.5;
     EXPECT_THROW(serializer.deserialize(PacketType::GameStateSnapshot, Json::to_cbor(body)), SerializationError);
@@ -183,8 +199,13 @@ TEST(SerializerTest, DebugJsonShowsFieldsOrReportsInvalidData) {
     EXPECT_EQ(body.at("protocol_version"), 2);
     EXPECT_FALSE(body.contains("type"));
     const std::vector<std::uint8_t> garbage{0xFF};
-    EXPECT_EQ(serializer.toDebugJsonString(PacketType::AuthHello, garbage), "Invalid CBOR data");
-    EXPECT_EQ(serializer.toDebugJsonString(PacketType::JoinRoom, bytes), "Invalid CBOR data");
+    constexpr std::string_view prefix = "Invalid CBOR data: ";
+    const auto damaged = serializer.toDebugJsonString(PacketType::AuthHello, garbage);
+    const auto mismatch = serializer.toDebugJsonString(PacketType::JoinRoom, bytes);
+    EXPECT_TRUE(damaged.starts_with(prefix));
+    EXPECT_GT(damaged.size(), prefix.size());
+    EXPECT_TRUE(mismatch.starts_with(prefix));
+    EXPECT_GT(mismatch.size(), prefix.size());
 }
 
 }}  // namespace common::protocol
