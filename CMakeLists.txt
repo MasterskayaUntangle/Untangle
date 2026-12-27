@@ -47,14 +47,12 @@ target_link_libraries(common_lib INTERFACE
     spdlog::spdlog
 )
 
-add_executable(untangle_client
-    src/client/app/app_controller.cpp
-    src/client/main.cpp
+add_subdirectory(src/client)
+
+target_sources(untangle_client PRIVATE
     src/common/game/graph.cpp
     src/common/math/geometry.cpp
-)
-set_target_properties(untangle_client PROPERTIES
-    WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
+    src/common/logging/logger.cpp
 )
 target_link_libraries(untangle_client PRIVATE
     project_warnings
