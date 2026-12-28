@@ -13,7 +13,8 @@ using common::protocol::AnyPacket;
 using common::protocol::ErrorNoticeMsg;
 
 TcpClient::TcpClient(std::shared_ptr<common::protocol::IPacketSerializer> serializer) :
-    serializer_(std::move(serializer)), work_guard_(net::make_work_guard(ioc_)),
+    serializer_(std::move(serializer)),
+    work_guard_(net::make_work_guard(ioc_)),
     net_thread_([this] {
         try {
             ioc_.run();
@@ -104,9 +105,10 @@ void TcpClient::onResolve(const ConnectionPtr& connection,
         failConnection(connection, "Не удалось подключиться к серверу", ec.message());
         return;
     }
-    net::async_connect(connection->socket, results, [this, connection](const sys::error_code& error, const tcp::endpoint&) {
+    auto handler = [this, connection](const sys::error_code& error, const tcp::endpoint&) {
         onConnect(connection, error);
-    });
+    };
+    net::async_connect(connection->socket, results, std::move(handler));
 }
 
 void TcpClient::onConnect(const ConnectionPtr& connection, const sys::error_code& ec) {
@@ -122,11 +124,10 @@ void TcpClient::onConnect(const ConnectionPtr& connection, const sys::error_code
 }
 
 void TcpClient::doRead(const ConnectionPtr& connection) {
-    connection->socket.async_read_some(
-        net::buffer(connection->read_buf),
-        [this, connection](const sys::error_code& ec, std::size_t nbytes) {
-            onRead(connection, ec, nbytes);
-        });
+    auto handler = [this, connection](const sys::error_code& ec, std::size_t nbytes) {
+        onRead(connection, ec, nbytes);
+    };
+    connection->socket.async_read_some(net::buffer(connection->read_buf), std::move(handler));
 }
 
 void TcpClient::onRead(const ConnectionPtr& connection, const sys::error_code& ec, std::size_t nbytes) {
@@ -161,12 +162,10 @@ void TcpClient::doWrite(const ConnectionPtr& connection) {
         return;
     }
     connection->writing = true;
-    net::async_write(
-        connection->socket,
-        net::buffer(connection->write_queue.front()),
-        [this, connection](const sys::error_code& ec, std::size_t) {
-            onWrite(connection, ec);
-        });
+    auto handler = [this, connection](const sys::error_code& ec, std::size_t) {
+        onWrite(connection, ec);
+    };
+    net::async_write(connection->socket, net::buffer(connection->write_queue.front()), std::move(handler));
 }
 
 void TcpClient::onWrite(const ConnectionPtr& connection, const sys::error_code& ec) {

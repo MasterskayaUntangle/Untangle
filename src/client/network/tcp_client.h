@@ -91,9 +91,7 @@ private:
     /// @brief Логирует ошибку, закрывает соединение и ставит уведомление 503 в очередь.
     void failConnection(const ConnectionPtr& connection, const char* message, const std::string& detail);
 
-    void onResolve(const ConnectionPtr& connection,
-                   const sys::error_code& ec,
-                   tcp::resolver::results_type results);
+    void onResolve(const ConnectionPtr& connection, const sys::error_code& ec, tcp::resolver::results_type results);
     void onConnect(const ConnectionPtr& connection, const sys::error_code& ec);
 
     /// @brief Извлекает полные кадры и передаёт десериализованные пакеты приложению.

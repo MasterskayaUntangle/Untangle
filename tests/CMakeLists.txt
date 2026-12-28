@@ -12,6 +12,7 @@ add_executable(untangle_tests
     ${PROJECT_SOURCE_DIR}/src/common/logging/logger.cpp    
     common/test_generator.cpp
     client/test_tcp_client.cpp
+    ${PROJECT_SOURCE_DIR}/src/client/network/tcp_client.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
@@ -19,7 +20,6 @@ target_link_libraries(untangle_tests PRIVATE
     common_lib
     GTest::gtest_main
     Threads::Threads
-    untangle_client_lib
     SFML::Graphics
     SFML::Window
     SFML::System
