@@ -39,6 +39,13 @@ public:
     [[nodiscard]] const Node* getNode(std::uint32_t node_id) const;
 
     /**
+     * @brief Retrieves a mutable pointer to a node
+     * @param node_id Unique identifier of the target node
+     * @return Pointer to the node if found, or nullptr otherwise
+     */
+    [[nodiscard]] Node* getNode(std::uint32_t node_id);
+
+    /**
      * @brief Moves a node to a new 2D position and incrementally updates affected intersections
      * @param node_id Unique identifier of the node to move
      * @param new_pos New 2D coordinates for the node

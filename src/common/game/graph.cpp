@@ -55,6 +55,15 @@ const Node* Graph::getNode(uint32_t node_id) const {
     }
 }
 
+Node* Graph::getNode(std::uint32_t node_id) {
+    if (id_node_to_index_.contains(node_id)) {
+        const size_t index = id_node_to_index_.at(node_id);
+        return &nodes_[index];
+    } else {
+        return nullptr;
+    }
+}
+
 bool Graph::moveNode(uint32_t node_id, math::Point2D new_pos) {
     if (!id_node_to_index_.contains(node_id)) {
         return false;
