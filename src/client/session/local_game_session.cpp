@@ -8,6 +8,10 @@ LocalGameSession::LocalGameSession(std::uint32_t level_index) :
     syncViewState();
 }
 
+LocalGameSession::LocalGameSession(common::game::UntangleEngine engine) : level_index_(0), engine_(std::move(engine)) {
+    syncViewState();
+}
+
 void LocalGameSession::onNodeGrab(std::uint32_t node_id) {
     if (view_state_.is_read_only)
         return;
@@ -42,7 +46,7 @@ const GameViewState& LocalGameSession::getViewState() const noexcept {
     return view_state_;
 }
 
-std::uint32_t LocalGameSession::GetLevelIndex() const noexcept {
+std::uint32_t LocalGameSession::getLevelIndex() const noexcept {
     return level_index_;
 }
 

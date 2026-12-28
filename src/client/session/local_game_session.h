@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <utility>
 
 #include "common/game/level_generator.h"
 #include "common/game/untangle_engine.h"  // UntangleEngine
@@ -34,7 +35,18 @@ public:
      *
      * @param level_index Индекс уровня, передаваемый в LevelGenerator.
      */
-    LocalGameSession(std::uint32_t level_index);
+    explicit LocalGameSession(std::uint32_t level_index);
+
+    /**
+     * @brief Создаёт сессию поверх готового движка.
+     *
+     * Полезно для тестов и кастомных уровней: движок можно подготовить
+     * (решить уровень, выставить таймер, залочить узлы) до создания сессии.
+     * После создания view_state_ синхронизируется с состоянием движка.
+     *
+     * @param engine Готовый движок. Сессия забирает его по значению.
+     */
+    explicit LocalGameSession(common::game::UntangleEngine engine);
 
     /**
      * @brief Обрабатывает захват узла игроком.
@@ -95,14 +107,14 @@ public:
      *         рёбрами, таймером, числом пересечений и флагами
      *         is_solved / is_read_only.
      */
-    const GameViewState& getViewState() const noexcept override;
+    [[nodiscard]] const GameViewState& getViewState() const noexcept override;
 
     /**
      * @brief Возвращает индекс уровня, с которым создана сессия.
      *
      * @return Индекс уровня, переданный в конструктор.
      */
-    std::uint32_t GetLevelIndex() const noexcept;
+    [[nodiscard]] std::uint32_t getLevelIndex() const noexcept;
 
 private:
     /// Идентификатор локального игрока.
