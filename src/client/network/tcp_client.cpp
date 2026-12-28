@@ -13,20 +13,18 @@ using common::protocol::AnyPacket;
 using common::protocol::ErrorNoticeMsg;
 
 TcpClient::TcpClient(std::shared_ptr<common::protocol::IPacketSerializer> serializer) :
-    serializer_(std::move(serializer)),
-    work_guard_(net::make_work_guard(ioc_)),
-    net_thread_([this] {
+    serializer_(std::move(serializer)), work_guard_(net::make_work_guard(ioc_)) {
+    if (!serializer_) {
+        throw std::invalid_argument("TcpClient requires a serializer");
+    }
+    net_thread_ = std::jthread([this] {
         try {
             ioc_.run();
         } catch (const std::exception& e) {
             is_connected_ = false;
             LOG_ERROR("TCP worker: {}", e.what());
         }
-    }) {
-    if (!serializer_) {
-        work_guard_.reset();
-        throw std::invalid_argument("TcpClient requires a serializer");
-    }
+    });
 }
 
 TcpClient::~TcpClient() {
