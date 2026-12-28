@@ -8,8 +8,10 @@ add_executable(untangle_tests
     ${PROJECT_SOURCE_DIR}/src/client/ui/sfml_renderer.cpp
     ${PROJECT_SOURCE_DIR}/src/common/math/geometry.cpp
     ${PROJECT_SOURCE_DIR}/src/common/game/graph.cpp
-    ${PROJECT_SOURCE_DIR}/src/common/game/level_generator.cpp
-    ${PROJECT_SOURCE_DIR}/src/common/logging/logger.cpp    
+    ${PROJECT_SOURCE_DIR}/src/common/logging/logger.cpp
+    ../src/client/ui/sfml_renderer.cpp
+    common/test_frame_codec.cpp
+    ${PROJECT_SOURCE_DIR}/src/common/game/level_generator.cpp 
     common/test_generator.cpp
 )
 
