@@ -49,6 +49,7 @@ target_link_libraries(common_lib INTERFACE
 
 add_executable(untangle_client
     src/client/app/app_controller.cpp
+    src/client/network/tcp_client.cpp
     src/client/main.cpp
     src/common/game/graph.cpp
     src/common/math/geometry.cpp

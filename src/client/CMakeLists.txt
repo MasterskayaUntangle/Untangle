@@ -7,6 +7,7 @@ add_library(untangle_client_lib STATIC
     input/input_controller.h 
     network/network_client.h 
     network/tcp_client.h 
+    network/tcp_client.cpp
     session/game_session.h 
     session/local_game_session.h
     session/remote_game_session.h
