@@ -8,7 +8,9 @@ add_executable(untangle_tests
     ${PROJECT_SOURCE_DIR}/src/client/ui/sfml_renderer.cpp
     ${PROJECT_SOURCE_DIR}/src/common/math/geometry.cpp
     ${PROJECT_SOURCE_DIR}/src/common/game/graph.cpp
-    ${PROJECT_SOURCE_DIR}/src/common/logging/logger.cpp
+    ${PROJECT_SOURCE_DIR}/src/common/game/level_generator.cpp
+    ${PROJECT_SOURCE_DIR}/src/common/logging/logger.cpp    
+    common/test_generator.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
@@ -19,7 +21,6 @@ target_link_libraries(untangle_tests PRIVATE
     SFML::Graphics
     SFML::Window
     SFML::System
-    
 )
 
 include(GoogleTest)
