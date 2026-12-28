@@ -39,6 +39,17 @@ public:
     [[nodiscard]] const Node* getNode(std::uint32_t node_id) const;
 
     /**
+     * @brief Attempts to lock an existing node for a player.
+     * @return true if the node is free or already locked by that player.
+     */
+    [[nodiscard]] bool tryLockNode(std::uint32_t node_id, std::uint32_t player_id);
+
+    /**
+     * @brief Releases a node only if it is locked by the specified player.
+     */
+    void unlockNode(std::uint32_t node_id, std::uint32_t player_id);
+
+    /**
      * @brief Moves a node to a new 2D position and incrementally updates affected intersections
      * @param node_id Unique identifier of the node to move
      * @param new_pos New 2D coordinates for the node

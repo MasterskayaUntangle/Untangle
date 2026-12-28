@@ -55,6 +55,30 @@ const Node* Graph::getNode(uint32_t node_id) const {
     }
 }
 
+bool Graph::tryLockNode(std::uint32_t node_id, std::uint32_t player_id) {
+    const auto it = id_node_to_index_.find(node_id);
+    if (it == id_node_to_index_.end()) {
+        return false;
+    }
+    auto& owner = nodes_[it->second].locked_by;
+    if (owner.has_value() && owner.value() != player_id) {
+        return false;
+    }
+    owner = player_id;
+    return true;
+}
+
+void Graph::unlockNode(std::uint32_t node_id, std::uint32_t player_id) {
+    const auto it = id_node_to_index_.find(node_id);
+    if (it == id_node_to_index_.end()) {
+        return;
+    }
+    auto& owner = nodes_[it->second].locked_by;
+    if (owner.has_value() && owner.value() == player_id) {
+        owner.reset();
+    }
+}
+
 bool Graph::moveNode(uint32_t node_id, math::Point2D new_pos) {
     if (!id_node_to_index_.contains(node_id)) {
         return false;

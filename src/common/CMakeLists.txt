@@ -3,10 +3,12 @@
 add_library(common_lib STATIC
 game/edge.h
 game/graph.h
+game/graph.cpp
 game/level_generator.h
 game/level_generator.cpp
 game/node.h 
 game/untangle_engine.h 
+game/untangle_engine.cpp
 logging/logger.h
 logging/logger.cpp  
 math/geometry.h 

@@ -37,21 +37,12 @@ else()
     )
 endif()
 
-# Header-only library; use STATIC + PUBLIC for target_* once .cpp sources exist
-add_library(common_lib INTERFACE)
-target_include_directories(common_lib INTERFACE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(common_lib INTERFACE
-    Boost::headers  # asio (header-only)
-    Threads::Threads
-    nlohmann_json::nlohmann_json
-    spdlog::spdlog
-)
+# Common sources are registered in src/common/CMakeLists.txt.
+add_subdirectory(src/common)
 
 add_executable(untangle_client
     src/client/app/app_controller.cpp
     src/client/main.cpp
-    src/common/game/graph.cpp
-    src/common/math/geometry.cpp
 )
 set_target_properties(untangle_client PROPERTIES
     WIN32_EXECUTABLE $<IF:$<CONFIG:Release>,TRUE,FALSE>
