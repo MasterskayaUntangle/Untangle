@@ -23,19 +23,11 @@ common::math::Point2D UntangleEngine::clampToField(common::math::Point2D pos, ui
 }
 
 bool UntangleEngine::trySelectNode(uint32_t player_id, uint32_t node_id) {
-    Node* node = graph_.getNode(node_id);
-    if (node == nullptr) {
-        return false;
-    }
-    if (node->locked_by.has_value() && node->locked_by.value() != player_id) {
-        return false;
-    }
-    node->locked_by.emplace(player_id);
-    return true;
+    return graph_.tryLockNode(node_id, player_id);
 }
 
 bool UntangleEngine::moveNode(uint32_t player_id, uint32_t node_id, common::math::Point2D new_pos) {
-    Node* node = graph_.getNode(node_id);
+    const Node* node = graph_.getNode(node_id);
     if (node == nullptr) {
         return false;
     }
@@ -51,13 +43,7 @@ bool UntangleEngine::moveNode(uint32_t player_id, uint32_t node_id, common::math
 }
 
 void UntangleEngine::releaseNode(uint32_t player_id, uint32_t node_id) {
-    Node* node = graph_.getNode(node_id);
-    if (node == nullptr) {
-        return;
-    }
-    if (node->locked_by.has_value() && node->locked_by.value() == player_id) {
-        node->locked_by.reset();
-    }
+    graph_.unlockNode(node_id, player_id);
 }
 
 void UntangleEngine::releaseAllByPlayer(uint32_t player_id) {
