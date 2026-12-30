@@ -4,7 +4,7 @@ add_executable(untangle_tests
     common/test_generator.cpp
     common/test_logger.cpp
     common/test_math_primitives.cpp
-    common/test_vec2.cpp
+    common/test_graph.cpp
 )
 
 target_link_libraries(untangle_tests PRIVATE
