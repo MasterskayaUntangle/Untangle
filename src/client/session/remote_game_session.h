@@ -21,16 +21,18 @@ struct OnlineRoomState {
 
 class RemoteGameSession : public IGameSession {
 public:
-    RemoteGameSession(std::uint32_t room_id, bool is_spectator, std::shared_ptr<client::network::INetworkClient> net) {}
+    RemoteGameSession(std::uint32_t /*room_id*/,
+                      bool /*is_spectator*/,
+                      std::shared_ptr<client::network::INetworkClient> /*net*/) {}
 
-    void onNodeGrab(std::uint32_t node_id) override {}
-    void onNodeDrag(std::uint32_t node_id, common::math::Point2D new_pos) override {}
-    void onNodeRelease(std::uint32_t node_id) override {}
-    void update(double dt) override {}
+    void onNodeGrab(std::uint32_t /*node_id*/) override {}
+    void onNodeDrag(std::uint32_t /*node_id*/, common::math::Point2D /*new_pos*/) override {}
+    void onNodeRelease(std::uint32_t /*node_id*/) override {}
+    void update(double /*dt*/) override {}
 
-    void sendChatMessage(std::string text) {}
-    void applySnapshot(const common::protocol::GameStateSnapshotMsg& snapshot) {}
-    void appendChatMessage(const common::protocol::ChatBroadcastMsg& msg) {}
+    void sendChatMessage(std::string /*text*/) {}
+    void applySnapshot(const common::protocol::GameStateSnapshotMsg& /*snapshot*/) {}
+    void appendChatMessage(const common::protocol::ChatBroadcastMsg& /*msg*/) {}
 
     const GameViewState& getViewState() const noexcept override {
         return view_state_;
