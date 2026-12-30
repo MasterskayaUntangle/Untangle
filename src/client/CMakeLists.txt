@@ -10,14 +10,14 @@ add_library(untangle_client_lib STATIC
     session/game_session.h 
     session/local_game_session.h
     session/remote_game_session.h
-    ui/renderer.h 
-    ui/sfml_renderer.h 
+    ui/renderer.h
+    ui/sfml_renderer.h
     ui/sfml_renderer.cpp
     ui/ui_action.h 
     ui/ui_manager.h
     ui/ui_manager.cpp
-    ui/screens/lobby_screen.cpp
     ui/screens/game_hud.cpp
+    ui/screens/lobby_screen.cpp
 )
 
 target_include_directories(untangle_client_lib PUBLIC ${PROJECT_SOURCE_DIR}/src)
