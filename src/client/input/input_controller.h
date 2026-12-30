@@ -37,7 +37,7 @@ public:
      * @brief Returns the ID of the node currently hovered by the cursor.
      * @return ID of the hovered node, or std::nullopt if no node is hovered.
      */
-    std::optional<std::uint32_t> getHoveredNode();
+    std::optional<std::uint32_t> getHoveredNode() const noexcept;
 
 private:
     /// ID of the node currently being interacted with.
