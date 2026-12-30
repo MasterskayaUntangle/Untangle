@@ -1,10 +1,9 @@
-#include "client/input/input_controller.h"
-
-#include <gtest/gtest.h>
-
 #include <cstdint>
+#include <gtest/gtest.h>
 #include <optional>
 #include <vector>
+
+#include "client/input/input_controller.h"
 
 namespace {
 
@@ -26,18 +25,24 @@ public:
         second.radius = 5;
     }
 
-    void onNodeGrab(std::uint32_t id) override { grabs.push_back(id); }
+    void onNodeGrab(std::uint32_t id) override {
+        grabs.push_back(id);
+    }
 
     void onNodeDrag(std::uint32_t id, Point2D position) override {
         drags.push_back(id);
         positions.push_back(position);
     }
 
-    void onNodeRelease(std::uint32_t id) override { releases.push_back(id); }
+    void onNodeRelease(std::uint32_t id) override {
+        releases.push_back(id);
+    }
 
     void update(double) override {}
 
-    const GameViewState& getViewState() const noexcept override { return state; }
+    const GameViewState& getViewState() const noexcept override {
+        return state;
+    }
 
     GameViewState state;
     std::vector<std::uint32_t> grabs;
@@ -46,7 +51,7 @@ public:
     std::vector<std::uint32_t> releases;
 };
 
-TEST(test_input, HoverIncludesBoundaryAndClearsOutside) {
+TEST(InputControllerTest, HoverIncludesBoundaryAndClearsOutside) {
     RecordingSession session;
     InputController input;
     EXPECT_FALSE(input.getHoveredNode().has_value());
@@ -60,7 +65,35 @@ TEST(test_input, HoverIncludesBoundaryAndClearsOutside) {
     EXPECT_TRUE(session.drags.empty());
 }
 
-TEST(test_input, PressUsesCurrentPositionInsteadOfOldHover) {
+TEST(InputControllerTest, OverlappingNodesPreferLastDrawnNode) {
+    RecordingSession session;
+    InputController input;
+    session.state.nodes[1].position = {14, 10};
+
+    input.handleMouseMove({12, 10}, session);
+    EXPECT_EQ(input.getHoveredNode(), std::optional<std::uint32_t>{42});
+
+    input.handleMousePress({12, 10}, session);
+    EXPECT_EQ(session.grabs, std::vector<std::uint32_t>{42});
+}
+
+TEST(InputControllerTest, ReleasePreservesHoverUntilCursorLeaves) {
+    RecordingSession session;
+    InputController input;
+    const auto& controller = input;
+    static_assert(noexcept(controller.getHoveredNode()));
+
+    input.handleMouseMove({10, 10}, session);
+    input.handleMousePress({10, 10}, session);
+    input.handleMouseRelease(session);
+
+    EXPECT_EQ(controller.getHoveredNode(), std::optional<std::uint32_t>{0});
+    input.handleMouseMove({80, 80}, session);
+    EXPECT_FALSE(controller.getHoveredNode().has_value());
+    EXPECT_TRUE(session.drags.empty());
+}
+
+TEST(InputControllerTest, PressUsesCurrentPositionInsteadOfOldHover) {
     RecordingSession session;
     InputController input;
     input.handleMouseMove({10, 10}, session);
@@ -68,7 +101,7 @@ TEST(test_input, PressUsesCurrentPositionInsteadOfOldHover) {
     EXPECT_EQ(session.grabs, std::vector<std::uint32_t>{42});
 }
 
-TEST(test_input, PressOutsideDoesNotStartDrag) {
+TEST(InputControllerTest, PressOutsideDoesNotStartDrag) {
     RecordingSession session;
     InputController input;
     input.handleMouseMove({10, 10}, session);
@@ -80,7 +113,7 @@ TEST(test_input, PressOutsideDoesNotStartDrag) {
     EXPECT_TRUE(session.releases.empty());
 }
 
-TEST(test_input, DragKeepsOriginalIdAndForwardsEveryPosition) {
+TEST(InputControllerTest, DragKeepsOriginalIdAndForwardsEveryPosition) {
     RecordingSession session;
     InputController input;
     input.handleMousePress({10, 10}, session);
@@ -91,7 +124,7 @@ TEST(test_input, DragKeepsOriginalIdAndForwardsEveryPosition) {
     EXPECT_EQ(session.positions, (std::vector<Point2D>{{40, 40}, {81, 93}}));
 }
 
-TEST(test_input, ReleaseEndsDragExactlyOnce) {
+TEST(InputControllerTest, ReleaseEndsDragExactlyOnce) {
     RecordingSession session;
     InputController input;
     input.handleMousePress({40, 40}, session);
@@ -103,7 +136,7 @@ TEST(test_input, ReleaseEndsDragExactlyOnce) {
     EXPECT_EQ(input.getHoveredNode(), std::optional<std::uint32_t>{0});
 }
 
-TEST(test_input, RepeatedPressDoesNotReplaceActiveNode) {
+TEST(InputControllerTest, RepeatedPressDoesNotReplaceActiveNode) {
     RecordingSession session;
     InputController input;
     input.handleMousePress({40, 40}, session);
@@ -113,7 +146,7 @@ TEST(test_input, RepeatedPressDoesNotReplaceActiveNode) {
     EXPECT_EQ(session.releases, std::vector<std::uint32_t>{42});
 }
 
-TEST(test_input, ReadOnlyAllowsHoverButNoEditing) {
+TEST(InputControllerTest, ReadOnlyAllowsHoverButNoEditing) {
     RecordingSession session;
     InputController input;
     session.state.is_read_only = true;
@@ -127,7 +160,7 @@ TEST(test_input, ReadOnlyAllowsHoverButNoEditing) {
     EXPECT_TRUE(session.releases.empty());
 }
 
-TEST(test_input, ReadOnlyDuringDragCancelsCapture) {
+TEST(InputControllerTest, ReadOnlyDuringDragCancelsCapture) {
     RecordingSession session;
     InputController input;
     input.handleMousePress({10, 10}, session);
@@ -141,7 +174,7 @@ TEST(test_input, ReadOnlyDuringDragCancelsCapture) {
     EXPECT_TRUE(session.releases.empty());
 }
 
-TEST(test_input, ReadOnlyAtReleaseSuppressesCallback) {
+TEST(InputControllerTest, ReadOnlyAtReleaseSuppressesCallback) {
     RecordingSession session;
     InputController input;
     input.handleMousePress({40, 40}, session);
@@ -152,4 +185,4 @@ TEST(test_input, ReadOnlyAtReleaseSuppressesCallback) {
     EXPECT_TRUE(session.releases.empty());
 }
 
-}
+}  // namespace

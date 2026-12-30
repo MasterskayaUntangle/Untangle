@@ -6,7 +6,8 @@ namespace client::app_ui {
 namespace {
 
 std::optional<std::uint32_t> nodeAt(common::math::Point2D position, const session::GameViewState& state) {
-    for (const auto& node : state.nodes) {
+    for (auto it = state.nodes.rbegin(); it != state.nodes.rend(); ++it) {
+        const auto& node = *it;
         if (common::math::Geometry::isPointInCircle(position, node.position, node.radius)) {
             return node.id;
         }
@@ -14,7 +15,7 @@ std::optional<std::uint32_t> nodeAt(common::math::Point2D position, const sessio
     return std::nullopt;
 }
 
-}
+}  // namespace
 
 void InputController::handleMousePress(common::math::Point2D world_pos, session::IGameSession& session) {
     const auto& state = session.getViewState();
@@ -51,14 +52,13 @@ void InputController::handleMouseRelease(session::IGameSession& session) {
     }
     const auto id = *active_node_id_;
     active_node_id_.reset();
-    hovered_node_id_.reset();
     if (!session.getViewState().is_read_only) {
         session.onNodeRelease(id);
     }
 }
 
-std::optional<std::uint32_t> InputController::getHoveredNode() {
+std::optional<std::uint32_t> InputController::getHoveredNode() const noexcept {
     return hovered_node_id_;
 }
 
-}
+}  // namespace client::app_ui
