@@ -35,8 +35,8 @@ std::uint32_t GetCountNodes(std::uint32_t level_index) {
  */
 std::vector<std::uint32_t> GetColAndRow(std::uint32_t nodes_count) {
     std::vector<std::uint32_t> result;
-    std::uint32_t col = std::ceil(std::sqrt(nodes_count));
-    std::uint32_t row = std::ceil(static_cast<double>(nodes_count) / col);
+    std::uint32_t col = static_cast<std::uint32_t>(std::ceil(std::sqrt(static_cast<double>(nodes_count))));
+    std::uint32_t row = static_cast<std::uint32_t>(std::ceil(static_cast<double>(nodes_count) / col));
 
     result.push_back(col);
     result.push_back(row);
